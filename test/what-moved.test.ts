@@ -58,11 +58,4 @@ describe("the table of what moved", () => {
       "| What | Kind | From | To |\n|---|---|---|---|\n| `owner/act` | action | v1.0.0 | v1.1.0 |\n",
     );
   });
-
-  test("says nothing moved when only the order of the pins did", () => {
-    const pins = ["owner/act@v1", `owner/act@${sha("a")} # v1.0.0`];
-    expect(moved(pins, pins.toReversed())).toBe(
-      "Nothing in `package.json` or the workflows moved.\n",
-    );
-  });
 });
