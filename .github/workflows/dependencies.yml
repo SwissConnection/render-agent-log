@@ -250,7 +250,7 @@ jobs:
           mkdir -p "$REVIEW"
           bash .github/scripts/wrapper-line.sh "$WRAPPER" "$RUN" >"$CHECKS/wrapper.md"
           echo "CLAUDE=$(bash .github/scripts/install-claude.sh "$BASE")" >>"$GITHUB_ENV"
-      - uses: SwissConnection/render-agent-log@v0
+      - uses: SwissConnection/render-agent-log@v1
 
       # Out of turns or time, it still leaves what it found for the write
       - name: Research

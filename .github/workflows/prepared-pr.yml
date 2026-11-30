@@ -78,7 +78,7 @@ jobs:
       - run: npm ci && npm run build
       - name: main's Claude Code
         run: echo "CLAUDE=$(bash "$RUNNER_TEMP/scripts/install-claude.sh" origin/main)" >>"$GITHUB_ENV"
-      - uses: SwissConnection/render-agent-log@v0
+      - uses: SwissConnection/render-agent-log@v1
 
       - name: Run Claude Code
         env:
