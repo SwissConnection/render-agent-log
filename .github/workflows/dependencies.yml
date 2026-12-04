@@ -154,6 +154,8 @@ jobs:
             Work in the current directory, which is empty. Keep a short to-do list of these steps as you go.
             Write notes.txt with three short lines, read it back, then edit its second line.
             Find the file with a glob, search it for "line", and run `wc -l notes.txt`.
+            Start `sleep 5; echo done` as a background command, run `cat missing.txt`, which fails,
+            and fetch https://example.com with WebFetch.
             Then have a subagent read notes.txt and report its first line.
             End with one sentence on what you did.
         run: |
