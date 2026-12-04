@@ -160,6 +160,22 @@ describe("a result sits under its own call", () => {
   });
 });
 
+test("a background command's end says how long it ran when the CLI does", async () => {
+  const messages = fixture("background-bash")
+    .trim()
+    .split("\n")
+    .map((line) => JSON.parse(line));
+  const built = messages.find(
+    (message) => message.subtype === "task_notification" && message.status === "completed",
+  );
+  built.duration_ms = 2_510;
+  const log = await render(messages.map((message) => JSON.stringify(message)).join("\n"));
+  expect(visibleLines(log).filter((line) => line.startsWith("└ Background command"))).toEqual([
+    '└ Background command "Run build-style command in background" completed (exit code 0) · 3s',
+    '└ Background command "Run failing test-style command in background" failed with exit code 1',
+  ]);
+});
+
 // A subagent's results come without tool_use_result. Each main-thread result here has both.
 describe("a result without tool_use_result", () => {
   const messagesOf = (name: string) =>
