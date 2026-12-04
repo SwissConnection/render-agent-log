@@ -13,6 +13,7 @@ hand-made stream of hostile tool output. The renderer's golden files and targete
 | `max-turns.jsonl` | `--max-turns 2`: the final `result` is `error_max_turns` with `is_error: true` and `errors` |
 | `hostile-output.jsonl` | Hand-made (see below) |
 | `background-bash.jsonl` | Claude Code 2.1.322, captured locally and sanitized (paths; `init`'s plugin, skill and command lists emptied): two parallel Bash calls with `run_in_background`, whose results only say where the output goes. Each ends after the turn's `result`, which a new `init` and turn follow: the one started second ends first (`completed`, exit code 0), then the first (`failed`, exit code 1) |
+| `tool-search.jsonl` | Claude Code 2.1.333, captured locally and sanitized like `background-bash.jsonl`: a ToolSearch call for two tools, whose result's `content` is one `tool_reference` block, for the one it loaded |
 | `execution-file.json` | `claude-code-action`'s `execution_file` from a `demo.yml` run, as the action writes it: one pretty-printed JSON array. Claude fixes the demo shop's failing test: Bash, Grep, Read, an Edit, a failed `cd` |
 
 Shapes worth knowing:

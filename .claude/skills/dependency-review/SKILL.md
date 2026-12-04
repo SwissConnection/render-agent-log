@@ -83,9 +83,10 @@ branches from `main` and merges first.
    - `typecheck.md` and `tsc.txt`. Each error names something the renderer does not handle. A
      message type in `SDKMessage` the switch in `src/render.ts` lacks is a rule-1 follow-up: a rendering
      or an explicit drop, decided per type.
-   - `types.diff`, the SDK's `.d.ts` files against the merge base's. Read it for what `tsc` cannot see:
-     a new field on a message the renderer shows, a tool's input or output that changed shape
-     (`src/tools.ts` reads them), a subtype documented but not yet in the union.
+   - `types.diff`, the SDK's `.d.ts` files against the merge base's. Read it for what `tsc` cannot see,
+     from both sides, as step 3 reads the notes: a new field on a message, shown or dropped, a tool's
+     input or output that changed shape (`src/tools.ts` reads them), a subtype documented but not yet
+     in the union.
    - `canary.md`, `stream.jsonl` and `rendered.log`: a real run of the new Claude Code, rendered by this
      branch. Read the rendering against the spec's output table, line by line; a placeholder, a raw
      value, a result under the wrong call, or a wrong indent is a finding even when the check passed.
@@ -96,11 +97,15 @@ branches from `main` and merges first.
      `gh run view` refuses this run, which is still going.
 3. **Release notes**, for the attention set the decision rule picks. The Agent SDK and Claude Code: the
    `CHANGELOG.md` of `anthropics/claude-code` between the two versions (the SDK's 0.3.N goes with Claude
-   Code 2.1.N), read for stream-json, SDK messages, tools, and the flags our workflows pass.
-   claude-code-action: its GitHub releases and, when the wrapper is involved, the source of how it
-   finds and starts claude. Any other package: its own releases. Quote the line that is evidence; never
-   paste notes. A dismissed entry that names something we use (a message we render, a flag we pass, an
-   input we read) gets its own line and reason in the note.
+   Code 2.1.N). claude-code-action: its GitHub releases and, when the wrapper is involved, the source
+   of how it finds and starts claude. Any other package: its own releases. Read each entry that
+   reaches what our users see, or the flags and settings our workflows pass, from both sides: what it
+   could break, and what it lets us do better for users, such as showing what the log leaves out, or
+   showing something more clearly, more usefully or more pleasantly. A gain that changes our code is
+   a 🟢 item with a follow-up; one that needs nothing from us is a line under **Free with this
+   update**. Quote the line that is evidence; never paste notes. A dismissed entry that names
+   something we use or drop (a message, a flag we pass, an input we read) gets its own line and reason
+   in the note, and a reason like "the renderer drops it" says why it would not be worth showing.
 4. **Probe** what reading cannot settle: render a crafted message through `node src/index.ts`, run one
    test (`npx vitest run <file> -t <name>`), or read the package in `node_modules`. One representative
    case, within two minutes; a command that timed out is shrunk or dropped, never rerun as it was. Add

@@ -17,6 +17,7 @@ const fixtures = [
   "subagent",
   "subagents-background",
   "thinking",
+  "tool-search",
 ];
 
 describe.each(fixtures)("%s", (name) => {
