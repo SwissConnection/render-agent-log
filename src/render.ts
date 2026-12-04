@@ -61,14 +61,23 @@ const taskColor: Record<SDKTaskNotificationMessage["status"], Color> = {
   stopped: brightYellow,
 };
 
-// How a task ended: a command's own summary, which holds its exit code, or an agent's status and cost.
-// An agent's summary is its last text, which its result already showed.
-function taskEnd({ status, reason, summary, usage }: SDKTaskNotificationMessage): string {
+const seconds = (ms: number): string => `${Math.round(ms / 1000)}s`;
+
+// How a task ended: a command's own summary, which holds its exit code, and how long it ran when the
+// CLI says, or an agent's status and cost. An agent's summary is its last text, which its result
+// already showed.
+function taskEnd({
+  status,
+  reason,
+  summary,
+  usage,
+  duration_ms: ms,
+}: SDKTaskNotificationMessage): string {
   const why = reason === undefined ? "" : ` (${reason})`;
-  if (usage === undefined) return `${summary}${why}`;
-  const seconds = `${Math.round(usage.duration_ms / 1000)}s`;
+  if (usage === undefined)
+    return [`${summary}${why}`, ...(ms === undefined ? [] : [seconds(ms)])].join(" · ");
   const uses = `${usage.tool_uses} tool use${usage.tool_uses === 1 ? "" : "s"}`;
-  return [`background: ${status}${why}`, seconds, uses].join(" · ");
+  return [`background: ${status}${why}`, seconds(usage.duration_ms), uses].join(" · ");
 }
 
 const previewTone: Record<Tone, Color> = {
@@ -296,7 +305,6 @@ export class Renderer {
   }
 
   #summary(message: SDKResultMessage): void {
-    const seconds = Math.round(message.duration_ms / 1000);
     const turns = `${message.num_turns} turn${message.num_turns === 1 ? "" : "s"}`;
     // total_cost_usd is the session's total so far, while turns and duration restart per result.
     const cost = `$${message.total_cost_usd.toFixed(2)}`;
@@ -304,7 +312,9 @@ export class Renderer {
     this.#enter([]);
     this.#line(
       0,
-      (failed ? red : green)(`✻ ${message.subtype} · ${turns} · ${seconds}s · ${cost}`),
+      (failed ? red : green)(
+        `✻ ${message.subtype} · ${turns} · ${seconds(message.duration_ms)} · ${cost}`,
+      ),
     );
     const errors =
       message.subtype === "success" ? (message.is_error ? [message.result] : []) : message.errors;
