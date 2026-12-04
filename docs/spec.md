@@ -51,6 +51,7 @@ dropped silently and never crashes the renderer.
 | Bash result | `stdout`, then `stderr` in bright yellow, from `tool_use_result`. On a failed call `tool_use_result` is a plain string, so it shows `content`, in red |
 | result without `tool_use_result` (every subagent result) | Read, Edit and Write render as above from a `tool_use_result` rebuilt from the call's input and `content`: a Read from its numbered lines, a new file from the call's `content`, both exact. An Edit, or a Write over a file, shows the call's old and new text as removed and added lines, with no line numbers or context. Other tools show `content` |
 | Agent result | `content`, which is an array of text blocks |
+| ToolSearch result | the name of each tool it loaded, from the `tool_reference` blocks of `content` |
 | `system/permission_denied` | the refused call's result: bright yellow `⚠️ Denied (<decision_reason_type>): <message>` under the call, since the run goes on (no kind for `other`). The `tool_result` that follows carries the same message and prints nothing |
 | user text | gray `›` and the text, previewed and folded like tool output: a subagent's prompt, or a message injected into the run |
 | subagent messages (`parent_tool_use_id` set) | indented under the Agent call by a gray `│` per level. A fold, title and lines, has no gutter |

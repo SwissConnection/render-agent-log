@@ -59,17 +59,20 @@ export function callArgument(name: string, input: unknown, cwd: string): string 
   return oneLine(relative);
 }
 
-// The text of a tool_result's `content`: a string for most tools, an array of blocks for Agent.
+// The text of a tool_result's `content`: a string for most tools, an array of blocks for Agent and
+// ToolSearch.
 export function contentText(content: unknown): string {
   if (typeof content === "string") return content;
   if (!Array.isArray(content)) return "";
-  return content
-    .map((block) =>
-      isObject(block) && block.type === "text" && typeof block.text === "string"
-        ? block.text
-        : `[${isObject(block) ? String(block.type) : typeof block}]`,
-    )
-    .join("\n");
+  return content.map(blockText).join("\n");
+}
+
+function blockText(block: unknown): string {
+  if (!isObject(block)) return `[${typeof block}]`;
+  if (block.type === "text" && typeof block.text === "string") return block.text;
+  if (block.type === "tool_reference" && typeof block.tool_name === "string")
+    return block.tool_name;
+  return `[${String(block.type)}]`;
 }
 
 const toLines = (text: string, tone: Tone): OutputLine[] =>
