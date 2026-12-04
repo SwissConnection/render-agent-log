@@ -83,8 +83,8 @@ nothing of it may reach `dist/`. highlight.js, with every language it has, is th
    (spec § Output, rule 1).
 4. **Live first.** One write per message; nothing may buffer a whole run (spec § Output, rule 4).
 5. **Workflows that run Claude trigger only on `push` or `workflow_dispatch`**, or are called by one.
-   This repository is public; never `pull_request` or `pull_request_target` for a job that holds a
-   token.
+   This repository is public: never `pull_request_target`, and a `pull_request` job holds no secret and
+   acts only on a PR from this repository.
 6. **Tests catch silent wrong answers**; no test restates the code under test
    ([spec § Engineering](docs/spec.md#engineering), [craft § 5](docs/craft.md#5-behind-the-rules)).
 7. **Comments** do three jobs only: what a unit is, a gotcha the code cannot show, why something that
