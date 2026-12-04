@@ -44,6 +44,8 @@ jobs:
         run: render-agent-log < fixtures/claude/background-bash.jsonl
       - name: thinking
         run: render-agent-log < fixtures/claude/thinking.jsonl
+      - name: tool-search
+        run: render-agent-log < fixtures/claude/tool-search.jsonl
       - name: max-turns
         run: render-agent-log < fixtures/claude/max-turns.jsonl
       - name: Wrap max-turns into an execution file
