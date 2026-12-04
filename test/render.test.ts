@@ -65,8 +65,9 @@ describe("a result sits under its own call", () => {
     const lines = visibleLines(await render(fixture("subagent")));
     const grep = lines.findIndex((line) => line.startsWith("│ ● Grep("));
     expect(topLevelAbove(lines, grep)).toBe("● Agent(List exported functions in src)");
-    const handBack = lines.findIndex((line) => line.startsWith("│ [Subagent hand-back]"));
-    expect(topLevelAbove(lines, handBack)).toBe("● Agent(List exported functions in src)");
+    const report = lines.findIndex((line) => line.startsWith("│ - greet — src/greet.js"));
+    expect(report).toBeGreaterThan(grep);
+    expect(topLevelAbove(lines, report)).toBe("● Agent(List exported functions in src)");
   });
 
   test("with two background subagents whose messages interleave", async () => {
