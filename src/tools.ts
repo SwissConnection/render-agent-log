@@ -109,7 +109,24 @@ export function resultOutput(
       lines: [...toLines(result.stdout, "plain"), ...toLines(result.stderr, "stderr")],
     };
   }
+  // Its end shows under the call too, from its task_notification.
+  if (result.status === "async_launched" || typeof result.backgroundTaskId === "string")
+    return { lines: toLines("running in the background", "plain") };
+  if (typeof result.agentId === "string" && Array.isArray(result.content))
+    return { lines: toLines(agentReport(result.content, result.savedFilesNote), "plain") };
   return { lines: toLines(contentText(content), "plain") };
+}
+
+// A finished Agent's report, without what Claude Code adds to it for the model: a tag naming the tools
+// it used, and a note on the files they saved.
+function agentReport(content: unknown[], savedFilesNote: unknown): string {
+  const tag = /^\s*<tools-used-before-summary>[^<]*<\/tools-used-before-summary>\s*$/;
+  const added = (text: string) => tag.test(text) || text === savedFilesNote;
+  return contentText(
+    content.filter(
+      (block) => !(isObject(block) && typeof block.text === "string" && added(block.text)),
+    ),
+  );
 }
 
 // What `tool_use_result` would hold, from the call's input and the text the model saw. A Read and a

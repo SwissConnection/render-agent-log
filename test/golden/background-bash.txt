@@ -2,15 +2,9 @@
 [32m●[0m [1mBash[22m(sleep 6; echo tests; exit 1)
 [32m●[0m [1mBash[22m(sleep 2; echo built)
 [32m●[0m [1mBash[22m(sleep 6; echo tests; exit 1)
-[38;5;244m└[0m [38;5;244mCommand running in background with ID: btclt84ci. Output is being written to: /tmp/claude-1001/-home-runner-work-demo-demo/edfb157c-1924-4fa2-a5ce-b012debfd58c/tasks/btclt84ci.output. You will be not…[0m
-::group::[38;5;244m… 1 line[0m
-[0m  Command running in background with ID: btclt84ci. Output is being written to: /tmp/claude-1001/-home-runner-work-demo-demo/edfb157c-1924-4fa2-a5ce-b012debfd58c/tasks/btclt84ci.output. You will be notified when it completes. To check interim output, use Read on that file path.
-::endgroup::
+[38;5;244m└[0m [38;5;244mrunning in the background[0m
 [32m●[0m [1mBash[22m(sleep 2; echo built)
-[38;5;244m└[0m [38;5;244mCommand running in background with ID: bhbdoypuz. Output is being written to: /tmp/claude-1001/-home-runner-work-demo-demo/edfb157c-1924-4fa2-a5ce-b012debfd58c/tasks/bhbdoypuz.output. You will be not…[0m
-::group::[38;5;244m… 1 line[0m
-[0m  Command running in background with ID: bhbdoypuz. Output is being written to: /tmp/claude-1001/-home-runner-work-demo-demo/edfb157c-1924-4fa2-a5ce-b012debfd58c/tasks/bhbdoypuz.output. You will be notified when it completes. To check interim output, use Read on that file path.
-::endgroup::
+[38;5;244m└[0m [38;5;244mrunning in the background[0m
 ● Both commands are running in the background, and I'll report how each ended when the notifications arrive.
 [32m✻ success · 3 turns · 3s · $0.00[0m
 [32m●[0m [1mBash[22m(sleep 2; echo built)
