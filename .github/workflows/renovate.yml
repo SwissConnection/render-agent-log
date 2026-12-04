@@ -6,25 +6,36 @@ on:
   schedule:
     - cron: "23 4 * * *"
   workflow_dispatch:
-  # The `rebase` label on its PR, which Renovate takes off once it has rebuilt the branch. Runs main's copy
-  # of this file, never the PR's code
-  pull_request_target:
+  # The `rebase` label on its PR, which Renovate takes off once it has rebuilt the branch. GitHub blocks
+  # pull_request_target in public repositories (#104), so the label's run starts one on main
+  pull_request:
     types: [labeled]
 
 permissions:
   contents: read
 
-# Renovate pushes a branch and then opens its PR: cancelling between the two strands the branch
-concurrency:
-  group: renovate
-  cancel-in-progress: false
-
 jobs:
-  renovate:
+  rebase:
+    name: Start on main
     if: >-
-      github.event_name != 'pull_request_target' ||
-      (github.event.label.name == 'rebase' && startsWith(github.event.pull_request.head.ref, 'renovate/') &&
-       github.event.pull_request.head.repo.full_name == github.repository)
+      github.event_name == 'pull_request' && github.event.label.name == 'rebase' &&
+      startsWith(github.head_ref, 'renovate/') && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-26.04 # ubuntu-latest adds a label-migration notice to every run summary
+    timeout-minutes: 5
+    permissions:
+      actions: write
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: gh workflow run renovate.yml --ref main
+
+  renovate:
+    if: github.event_name != 'pull_request'
+    # Renovate pushes a branch and then opens its PR: cancelling between the two strands the branch
+    concurrency:
+      group: renovate
+      cancel-in-progress: false
     runs-on: ubuntu-26.04 # ubuntu-latest adds a label-migration notice to every run summary
     environment:
       name: ops
