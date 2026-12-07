@@ -1,9 +1,10 @@
 # render-agent-log
 
-A GitHub Action that turns a Claude Code run into a log you can read in the GitHub Actions UI.
+**See what Claude did in GitHub Actions, and why a green run did nothing.**
 
-It gives you one line per tool call, with basic highlighting and fold-away blocks for the details.
-It works live, while the agent runs, or on a finished run.
+A GitHub Action that turns a `claude-code-action` or `claude -p` run into a log you can read: one line
+per tool call, with basic highlighting and fold-away blocks for the details. It works live, while the
+agent runs, or on a finished run.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/demo-dark.png">
@@ -50,6 +51,16 @@ That is 51 lines, and the whole run is about 1,000. render-agent-log prints the 
 
 and the whole run in 27 lines, with each tool's full output one click away.
 
+**Green, but nothing happened?** A common cause is a tool call that was denied: Claude carries on
+without it, and the run still ends in `success`. The log shows each denied call where it happened
+([run](https://github.com/SwissConnection/render-agent-log/actions/runs/45712273183/job/139549433247#step:7:220)):
+
+<img alt="A Bash call to chmod with a yellow line under it, Denied: This command requires approval, and Claude saying the script is not executable" src="docs/images/denied.png" width="732">
+
+**Or `display_report`?** `claude-code-action`'s `display_report: true` needs no extra step and writes a
+report to the run's summary page. It comes after the run, shows each call's input as JSON, and cuts a
+result at 3,000 characters. Use it for an occasional look, and render-agent-log to watch a run or debug one.
+
 ---
 <br/>
 
@@ -65,13 +76,30 @@ On a Linux runner, add one step before `claude-code-action` and pass its `wrappe
   with:
     claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
     path_to_claude_code_executable: ${{ steps.render.outputs.wrapper }}
+    claude_args: --permission-mode auto # see below
     prompt: …
 ```
+
+The `claude_args` line keeps `claude-code-action`'s default since v1.0.273, auto mode, where a safety
+review decides the tool calls no allow rule covers. Setting `path_to_claude_code_executable` turns that
+default off, and those calls are denied. Leave the line out if your workflow sets its own
+`--permission-mode` or [runs without auto mode today](https://github.com/anthropics/claude-code-action/blob/main/docs/usage.md#when-auto-mode-doesnt-apply),
+for example because it sets `allowed_bots` or pins an older version.
 
 The run now renders in the log of the `claude-code-action` step as it happens. Leave
 `show_full_output` off, or you get the JSON as well. Even with it off, `claude-code-action` prints the
 run's result as JSON after the `✻` summary line; that comes from the action itself, and
 render-agent-log can't suppress it.
+
+**To try it without changing how Claude runs**, on any runner, render the finished run instead. Give
+your `claude-code-action` step an `id`, here `claude`, and add one step after it:
+
+```yaml
+- uses: SwissConnection/render-agent-log@v1
+  if: always() && steps.claude.outputs.execution_file != ''
+  with:
+    execution-file: ${{ steps.claude.outputs.execution_file }}
+```
 
 Pin the Action to a release: `@v1` follows the latest `v1.x.y`, and a release's commit SHA fixes it.
 `@main` does not work, since only a release holds the built Action.
@@ -99,16 +127,6 @@ action unchanged, and writes a rendered copy into the step's log. To reach that 
 action it writes to the action process's standard output through `/proc`, which only Linux has. On
 macOS and Windows runners the `wrapper` output is empty, the Action prints a warning, and
 `claude-code-action` runs unrendered; use the CLI or the execution file there.
-
-Since v1.0.273, `claude-code-action` starts a session in auto mode, where a safety review decides
-the tool calls no allow rule covers, but not when `path_to_claude_code_executable` is set, since a
-`claude` it did not install may not know that mode; with the wrapper, those calls are denied. The
-wrapper runs the `claude` the action ships, which knows auto mode, so this line in the action's
-`with:` turns it back on:
-
-```yaml
-claude_args: --permission-mode auto
-```
 
 Any other program built on the Agent SDK can use the wrapper the same way, as long as its standard
 output is the step's log, not piped or redirected. Pass the `wrapper` output as the SDK's
@@ -140,21 +158,8 @@ a later setup step without the input does not undo it:
 The Action puts `render-agent-log` on `PATH` for the job's later steps. It runs on the Node.js that
 runs the Action, so the runner needs none of its own.
 
-**Execution file.** `claude-code-action` also saves the run to a file when it finishes. Render that
-file in a later step. You see the log only after the run, but it needs nothing from the runner:
-
-```yaml
-- uses: anthropics/claude-code-action@v1
-  id: claude
-  with:
-    claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
-    prompt: …
-
-- uses: SwissConnection/render-agent-log@v1
-  if: always() && steps.claude.outputs.execution_file != ''
-  with:
-    execution-file: ${{ steps.claude.outputs.execution_file }}
-```
+**Execution file.** `claude-code-action` also saves the run to a file when it finishes, and a later step
+renders that file, as in the [quick start](#quick-start).
 
 ---
 <br/>
