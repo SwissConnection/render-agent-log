@@ -52,14 +52,15 @@ That is 51 lines, and the whole run is about 1,000. render-agent-log prints the 
 and the whole run in 27 lines, with each tool's full output one click away.
 
 **Green, but nothing happened?** A common cause is a tool call that was denied: Claude carries on
-without it, and the run still ends in `success`. The log shows each denied call where it happened
+without it, and the run still ends in `success`. The log shows a denied call where it happened
 ([run](https://github.com/SwissConnection/render-agent-log/actions/runs/45712273183/job/139549433247#step:7:220)):
 
 <img alt="A Bash call to chmod with a yellow line under it, Denied: This command requires approval, and Claude saying the script is not executable" src="docs/images/denied.png" width="732">
 
 **Or `display_report`?** `claude-code-action`'s `display_report: true` needs no extra step and writes a
 report to the run's summary page. It comes after the run, shows each call's input as JSON, and cuts a
-result at 3,000 characters. Use it for an occasional look, and render-agent-log to watch a run or debug one.
+result at 3,000 characters. Use it for an occasional look at a run on trusted input (its own
+condition), and render-agent-log to watch a run or debug one.
 
 ---
 <br/>
@@ -76,15 +77,19 @@ On a Linux runner, add one step before `claude-code-action` and pass its `wrappe
   with:
     claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
     path_to_claude_code_executable: ${{ steps.render.outputs.wrapper }}
-    claude_args: --permission-mode auto # see below
+    # Keeps auto mode on: see below
+    claude_args: --permission-mode auto
     prompt: …
 ```
 
-The `claude_args` line keeps `claude-code-action`'s default since v1.0.273, auto mode, where a safety
-review decides the tool calls no allow rule covers. Setting `path_to_claude_code_executable` turns that
-default off, and those calls are denied. Leave the line out if your workflow sets its own
-`--permission-mode` or [runs without auto mode today](https://github.com/anthropics/claude-code-action/blob/main/docs/usage.md#when-auto-mode-doesnt-apply),
-for example because it sets `allowed_bots` or pins an older version.
+If you already have `claude_args`, add `--permission-mode auto` to it. It keeps `claude-code-action`'s
+default since v1.0.273, auto mode, where a safety review decides the tool calls no allow rule covers.
+Setting `path_to_claude_code_executable` turns that default off, in case that `claude` is too old for
+it; the wrapper runs the one the action ships, which isn't. Leave the flag out if your workflow sets
+its own permission mode, in `claude_args` or `settings`, or
+[ran without auto mode](https://github.com/anthropics/claude-code-action/blob/main/docs/usage.md#when-auto-mode-doesnt-apply)
+before you added the wrapper, for example because it sets `allowed_bots` or `allowed_non_write_users`,
+or pins an older version.
 
 The run now renders in the log of the `claude-code-action` step as it happens. Leave
 `show_full_output` off, or you get the JSON as well. Even with it off, `claude-code-action` prints the
