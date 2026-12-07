@@ -8,6 +8,8 @@ like here, with the exemplars to imitate, is in [docs/craft.md](docs/craft.md).
 ## Where work lives
 
 - **Spec:** [docs/spec.md](docs/spec.md) is the agreed design. Change it in the PR that changes the design.
+- **User docs:** [README.md](README.md) is the landing page, for someone looking around; everything else a
+  user needs goes in [docs/usage.md](docs/usage.md).
 - **Issues:** each issue belongs to a milestone and sits on the
   [render-agent-log board](https://github.com/orgs/SwissConnection/projects/6). Start from the issue, not from memory.
 - **Consumer:** [SwissConnection/swissconn-workspace](https://github.com/SwissConnection/swissconn-workspace)

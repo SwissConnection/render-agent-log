@@ -1,5 +1,5 @@
 name: Render Agent Log
-description: Render Claude Code runs as readable, colored, collapsible logs, live or after the run
+description: "Readable logs for claude-code-action and Claude Code stream-json runs: each tool call, its output and denials, live"
 author: SwissConnection
 branding:
   icon: terminal
