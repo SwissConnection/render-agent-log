@@ -3,7 +3,7 @@ description: "Readable logs for claude-code-action and Claude Code stream-json r
 author: SwissConnection
 branding:
   icon: terminal
-  color: orange
+  color: blue
 
 inputs:
   execution-file:
