@@ -44,7 +44,7 @@ carries on without it.
 
 **Subagents**, each under the call that started it.
 
-<img alt="An Agent call with the subagent's Grep and Glob calls nested under it" src="docs/images/subagent.png" width="760">
+<img alt="An Agent call with the subagent's Grep and Glob calls nested under it" src="docs/images/subagent.png" width="732">
 
 ## Why not the built-in options?
 
