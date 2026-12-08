@@ -109,7 +109,10 @@ function ending(message: SDKResultMessage): Ending {
   if (message.subtype !== "success")
     return failed(`: ${failure[message.subtype] ?? message.subtype}`, message.errors);
   const unchecked = uncheckedCalls(message.permission_denials);
-  if (unchecked.length > 0 && message.terminal_reason === "completed")
+  // A Stop hook runs once Claude has replied
+  const replied =
+    message.terminal_reason === "completed" || message.terminal_reason === "stop_hook_prevented";
+  if (unchecked.length > 0 && replied)
     return {
       headline: "! Finished: unchecked calls",
       color: brightYellow,
