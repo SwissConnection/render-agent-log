@@ -2,6 +2,7 @@ import type {
   SDKActiveGoalMessage,
   SDKAssistantMessage,
   SDKMessage,
+  SDKPermissionDenial,
   SDKPermissionDeniedMessage,
   SDKResultMessage,
   SDKTaskNotificationMessage,
@@ -60,6 +61,28 @@ const taskColor: Record<SDKTaskNotificationMessage["status"], Color> = {
   failed: red,
   stopped: brightYellow,
 };
+
+// Claude Code 2.1.337 sends auto_mode_unchecked; the SDK types it from 0.3.337 on.
+type Unchecked = "no_check_in_session" | "no_verdict";
+type Denial = SDKPermissionDenial & { auto_mode_unchecked?: Unchecked };
+
+const uncheckedReason: Record<Unchecked, string> = {
+  no_verdict: "the check gave no verdict",
+  no_check_in_session: "the check does not run in this session",
+};
+
+// Why a success failed when auto mode could not check some of its calls, a line per reason; its
+// `result` is then the final reply, not an error. Undefined for any other failed success.
+function unchecked(denials: Denial[]): string[] | undefined {
+  const tools = new Map<Unchecked, string[]>();
+  for (const { auto_mode_unchecked: reason, tool_name: name } of denials)
+    if (reason !== undefined) tools.set(reason, [...(tools.get(reason) ?? []), oneLine(name)]);
+  if (tools.size === 0) return undefined;
+  return [...tools].map(([reason, names]) => {
+    const calls = `${names.length} call${names.length === 1 ? "" : "s"}`;
+    return `auto mode could not check ${calls} (${[...new Set(names)].join(", ")}): ${uncheckedReason[reason]}`;
+  });
+}
 
 const seconds = (ms: number): string => `${Math.round(ms / 1000)}s`;
 
@@ -317,7 +340,11 @@ export class Renderer {
       ),
     );
     const errors =
-      message.subtype === "success" ? (message.is_error ? [message.result] : []) : message.errors;
+      message.subtype !== "success"
+        ? message.errors
+        : !message.is_error
+          ? []
+          : (unchecked(message.permission_denials) ?? [message.result]);
     const lines = errors.flatMap((error) =>
       cleanLines(error).map((text) => ({ text, tone: "error" as const })),
     );

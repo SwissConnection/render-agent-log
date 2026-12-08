@@ -39,6 +39,10 @@ Since v1.0.273, `claude-code-action` runs Claude in auto mode: a safety review d
 no allow rule covers. Setting `path_to_claude_code_executable` turns that off, and those calls are
 denied. `--permission-mode auto` turns it back on; if you already have `claude_args`, add it there.
 
+Since Claude Code 2.1.337, a run fails when auto mode could not check a call, as when the check is
+down, and its red result line says which calls. Set `CLAUDE_CODE_DISABLE_UNCHECKED_ACTIONS_ERROR=1`
+in the step's `env` to keep such a run from failing the step.
+
 Leave it out if your workflow:
 
 - sets its own permission mode, in `claude_args` or `settings`

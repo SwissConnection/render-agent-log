@@ -9,6 +9,7 @@ import { brightYellow, red } from "../src/style.ts";
 import { fixture, liveCommands, render, viewerMarkers, visibleLines } from "./helpers.ts";
 
 const fixtures = [
+  "auto-mode-unchecked",
   "background-bash",
   "edit-and-bash",
   "highlighting",
@@ -239,6 +240,31 @@ describe("errors stay red", () => {
   test("a run that ends in an error", async () => {
     const lines = (await render(fixture("max-turns"))).split("\n");
     expect(lines).toContain(red("✻ error_max_turns · 3 turns · 3s · $0.02"));
+  });
+
+  // Since Claude Code 2.1.337 a success fails when auto mode could not check a call, and its result
+  // is then Claude's reply; on an API error it is the error.
+  test.each([
+    [
+      "auto mode could not check a call",
+      "no_verdict",
+      "auto mode could not check 1 call (Bash): the check gave no verdict",
+    ],
+    ["an API error", undefined, "API Error: 529 Overloaded"],
+  ])("a success that failed on %s names why", async (_, reason, why) => {
+    const messages = fixture("auto-mode-unchecked")
+      .trim()
+      .split("\n")
+      .map((line) => JSON.parse(line));
+    const result = messages.at(-1);
+    result.permission_denials[0].auto_mode_unchecked = reason;
+    if (reason === undefined) result.result = why;
+    const lines = (
+      await render(messages.map((message) => JSON.stringify(message)).join("\n"))
+    ).split("\n");
+    const summary = lines.findIndex((line) => line.startsWith(`${errorColor}✻ success`));
+    expect(visibleLines(lines.slice(summary + 1).join("\n"))).toEqual([`└ ${why}`, ""]);
+    expect(lines[summary + 1]).toContain(errorColor);
   });
 });
 
