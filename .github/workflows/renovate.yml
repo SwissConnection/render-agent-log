@@ -78,6 +78,7 @@ jobs:
           # Self-hosted only: Renovate rejects them in a repository's config file
           RENOVATE_ONBOARDING: "false"
           RENOVATE_REQUIRE_CONFIG: "optional"
+          RENOVATE_ALLOWED_COMMANDS: '["^npm update --package-lock-only --ignore-scripts --min-release-age=3$"]'
 
       # Renovate exits 0 when it gives up on the repository (swissconn-workspace #1315)
       - name: Fail unless Renovate finished the repository

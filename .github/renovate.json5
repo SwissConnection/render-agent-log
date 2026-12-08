@@ -22,6 +22,17 @@
     },
   ],
 
+  // Renovate moves only package.json's packages. This moves the rest of the lock in the same PR, which
+  // its own lockFileMaintenance would not: that is a second PR, without the release age.
+  postUpgradeTasks: {
+    commands: ["npm update --package-lock-only --ignore-scripts --min-release-age=3"],
+    fileFilters: ["package-lock.json"],
+    executionMode: "branch",
+    installTools: { node: {}, npm: {} },
+  },
+  // A security fix skips the release age, and npm fails on a pinned version younger than it
+  vulnerabilityAlerts: { postUpgradeTasks: { commands: [] } },
+
   prBodyTemplate: "<!-- dependencies.yml writes this description (.github/scripts/dependency-note.sh). -->{{{warnings}}}",
   fetchChangeLogs: "off",
 }
