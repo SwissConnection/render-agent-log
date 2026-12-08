@@ -233,4 +233,4 @@
 [0m  The rest of your list:
 [0m  - [1m`web/format.ts`:[22m the new comment line is in and shifted the code down one line, so lines 10–14 now show the blank line, then [1;36mformat[22;39m through the [1;36mrest[22;39m line and the return line.
 [0m  - [1m`config/settings.yaml`:[22m [1;36mlow_stock[22;39m is 3 in the config file, but [1;36mLOW_STOCK[22;39m in [1;36mapp/inventory.py[22;39m is still 5.
-[32m✻ success · 16 turns · 20s · $0.08[0m
+[32m✔ Finished[0m[38;5;244m · [0m[93m⚠️ 1 call denied[0m[38;5;244m · [0m[38;5;244m16 turns · 20s · $0.08[0m

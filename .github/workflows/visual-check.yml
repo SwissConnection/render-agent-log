@@ -54,6 +54,8 @@ jobs:
         uses: ./
         with:
           execution-file: ${{ runner.temp }}/execution-file.json
+      - name: endings
+        run: render-agent-log < fixtures/claude/endings.jsonl
       - name: hostile-output
         run: |
           render-agent-log < fixtures/claude/hostile-output.jsonl

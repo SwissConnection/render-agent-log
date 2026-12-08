@@ -57,7 +57,7 @@ dropped silently and never crashes the renderer.
 | user text | gray `›` and the text, previewed and folded like tool output: a subagent's prompt, or a message injected into the run |
 | subagent messages (`parent_tool_use_id` set) | indented under the Agent call by a gray `│` per level. A fold, title and lines, has no gutter |
 | `system/task_notification` | for a task that outlived its call (a background Bash or Agent call, whose result came first), a line under the call: a command's `summary`, which holds its exit code, and its seconds when the CLI sends `duration_ms`, or an agent's `background: <status>` with its seconds and tool uses (its `summary` is its last text, which the result showed), with `(<reason>)` when there is one; gray for `completed`, red for `failed`, bright yellow for `stopped`. Not its `output_file`. A task that ends before its call returns, or that sets `skip_transcript`, prints nothing: the result shows how it went |
-| `result` | `✻ <subtype> · N turns · Ns · $X` (green, or red on error with the `errors` under it). A line per `result`: a run with background subagents sends several. Turns and duration count per result, while `total_cost_usd` is the session's total so far |
+| `result` | how the run ended, then gray `N turns · Ns · $X`. The icon and its color say whether the run passed, the words whether Claude finished: green `✔ Finished`, red `✘ Failed: <why>` with the error under it (an API error, which is a `success` to Claude Code, a limit, a crash), bright yellow `! Stopped by a hook` when a hook ended the run before Claude replied, or deferred a call. When auto mode refused calls without a verdict (`auto_mode_unchecked`), Claude Code fails a run that finished, unless told not to: red `✘ Finished` or green `✔ Finished`, then bright yellow `: unchecked calls`, with their tools and the reason under it. A bright yellow `⚠️ N calls denied` follows any ending when calls were denied. A line per `result`: a run with background subagents sends several. Turns and duration count per result, while `total_cost_usd` is the session's total so far |
 | `system/api_retry`, `session_writes_lost`, `compact_boundary`, `informational`, `notification`, `hook_response`, `local_command_output`, `model_refusal_*` | one line: bright yellow for a retry, lost session writes, a warning or a refusal fallback, red for a refusal or a failed hook, gray otherwise |
 | `active_goal` | gray `· goal: <condition> · N iterations · <last reason>`, or `· goal cleared` |
 | `control_request`, `control_response`, `control_cancel_request`, `keep_alive` | dropped: the control protocol between the SDK and `claude` |
@@ -76,7 +76,7 @@ Rules:
    holds `##[` anywhere (`ActionCommand.TryParse`, the legacy syntax). Tool output, call arguments,
    agent text and paths are untrusted (changelogs, web pages), so:
    - Every line the renderer prints, except its own `::group::` and `::endgroup::`, starts with a
-     character the renderer owns that isn't whitespace (`●`, `✻`, `└`, `│`, `›`, `·`), or with an
+     character the renderer owns that isn't whitespace (`●`, `✻`, `✔`, `!`, `✘`, `└`, `│`, `›`, `·`), or with an
      SGR reset (`\x1b[0m`) and a space: the indent of folded output and of prose after its first
      line. ESC is not whitespace, so the runner's trim stops at it, and the log shows a plain indent.
      This relies on the runner parsing the line with its escape codes in it (true of `actions/runner`

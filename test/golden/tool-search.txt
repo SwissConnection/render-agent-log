@@ -2,4 +2,4 @@
 [32m●[0m [1mToolSearch[22m(select:TodoWrite,WebFetch)
 [38;5;244m└[0m [38;5;244mTodoWrite[0m
 ● Loaded TodoWrite. WebFetch didn't come back from the ToolSearch, so it isn't loaded. The deferred list has WebSearch but no WebFetch, and the schema lookup returned only TodoWrite.
-[32m✻ success · 2 turns · 3s · $0.00[0m
+[32m✔ Finished[0m[38;5;244m · [0m[38;5;244m2 turns · 3s · $0.00[0m

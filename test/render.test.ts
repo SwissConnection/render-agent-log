@@ -11,6 +11,7 @@ import { fixture, liveCommands, render, viewerMarkers, visibleLines } from "./he
 const fixtures = [
   "background-bash",
   "edit-and-bash",
+  "endings",
   "highlighting",
   "hostile-output",
   "max-turns",
@@ -238,7 +239,7 @@ describe("errors stay red", () => {
 
   test("a run that ends in an error", async () => {
     const lines = (await render(fixture("max-turns"))).split("\n");
-    expect(lines).toContain(red("✻ error_max_turns · 3 turns · 3s · $0.02"));
+    expect(lines.some((line) => line.startsWith(red("✘ Failed: turn limit")))).toBe(true);
   });
 });
 

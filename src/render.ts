@@ -2,6 +2,7 @@ import type {
   SDKActiveGoalMessage,
   SDKAssistantMessage,
   SDKMessage,
+  SDKPermissionDenial,
   SDKPermissionDeniedMessage,
   SDKResultMessage,
   SDKTaskNotificationMessage,
@@ -60,6 +61,68 @@ const taskColor: Record<SDKTaskNotificationMessage["status"], Color> = {
   failed: red,
   stopped: brightYellow,
 };
+
+const calls = (count: number): string => `${count} call${count === 1 ? "" : "s"}`;
+
+type Unchecked = NonNullable<SDKPermissionDenial["auto_mode_unchecked"]>;
+
+const uncheckedReason: Record<Unchecked, string> = {
+  no_verdict: "the check gave no verdict",
+  no_check_in_session: "the check does not run in this session",
+};
+
+// The calls auto mode refused without a verdict, a line per reason. A reason newer than this build
+// shows as Claude Code names it.
+function uncheckedCalls(denials: SDKPermissionDenial[]): string[] {
+  const tools = new Map<Unchecked, string[]>();
+  for (const { auto_mode_unchecked: reason, tool_name: name } of denials)
+    if (reason !== undefined) tools.set(reason, [...(tools.get(reason) ?? []), oneLine(name)]);
+  return [...tools].map(([reason, names]) => {
+    const why = uncheckedReason[reason] ?? reason;
+    return `auto mode could not check ${calls(names.length)} (${[...new Set(names)].join(", ")}): ${why}`;
+  });
+}
+
+const failure: Record<Exclude<SDKResultMessage["subtype"], "success">, string> = {
+  error_during_execution: "execution error",
+  error_max_turns: "turn limit",
+  error_max_budget_usd: "budget limit",
+  error_max_structured_output_retries: "no valid structured output",
+};
+
+interface Ending {
+  headline: string;
+  tone: Tone;
+  details: string[];
+}
+
+// How a run ended: the icon and its color say whether it passed, the words whether Claude finished.
+// The subtype says neither: an API error is a "success" too, with the error as its `result`.
+function ending(message: SDKResultMessage): Ending {
+  const failed = (why: string, details: string[]): Ending => ({
+    headline: red(`✘ Failed${why}`),
+    tone: "error",
+    details,
+  });
+  if (message.subtype !== "success")
+    return failed(`: ${failure[message.subtype] ?? message.subtype}`, message.errors);
+  const { is_error: isError, terminal_reason: reason } = message;
+  const unchecked = uncheckedCalls(message.permission_denials);
+  const details = isError
+    ? [...unchecked, "Claude Code reports the run as failed for this"]
+    : unchecked;
+  if (reason === "hook_stopped" || reason === "tool_deferred") {
+    const headline = isError ? red("✘ Stopped by a hook") : brightYellow("! Stopped by a hook");
+    return { headline, tone: "denied", details };
+  }
+  const finished = isError ? red("✘ Finished") : green("✔ Finished");
+  // A Stop hook runs once Claude has replied
+  const replied = reason === "completed" || reason === "stop_hook_prevented";
+  if (replied && unchecked.length > 0)
+    return { headline: finished + brightYellow(": unchecked calls"), tone: "denied", details };
+  if (isError) return failed(reason === "api_error" ? ": API error" : "", [message.result]);
+  return { headline: finished, tone: "plain", details: [] };
+}
 
 const seconds = (ms: number): string => `${Math.round(ms / 1000)}s`;
 
@@ -305,22 +368,21 @@ export class Renderer {
   }
 
   #summary(message: SDKResultMessage): void {
+    const { headline, tone, details } = ending(message);
+    const denied = message.permission_denials.length;
     const turns = `${message.num_turns} turn${message.num_turns === 1 ? "" : "s"}`;
     // total_cost_usd is the session's total so far, while turns and duration restart per result.
     const cost = `$${message.total_cost_usd.toFixed(2)}`;
-    const failed = message.is_error || message.subtype !== "success";
     this.#enter([]);
     this.#line(
       0,
-      (failed ? red : green)(
-        `✻ ${message.subtype} · ${turns} · ${seconds(message.duration_ms)} · ${cost}`,
-      ),
+      [
+        headline,
+        ...(denied > 0 ? [brightYellow(`⚠️ ${calls(denied)} denied`)] : []),
+        gray(`${turns} · ${seconds(message.duration_ms)} · ${cost}`),
+      ].join(gray(" · ")),
     );
-    const errors =
-      message.subtype === "success" ? (message.is_error ? [message.result] : []) : message.errors;
-    const lines = errors.flatMap((error) =>
-      cleanLines(error).map((text) => ({ text, tone: "error" as const })),
-    );
+    const lines = details.flatMap((detail) => cleanLines(detail).map((text) => ({ text, tone })));
     if (lines.length > 0) this.#output(0, { lines });
   }
 

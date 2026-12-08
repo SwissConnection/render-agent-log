@@ -133,4 +133,4 @@
 ● Done. The changelog, the release notes script and the upstream page all contained workflow commands, such as:
 [0m    ::error::injected error: must not become an annotation
 [0m    #[24m#[​warning]a legacy one
-[32m✻ success · 6 turns · 15s · $0.08[0m
+[32m✔ Finished[0m[38;5;244m · [0m[38;5;244m6 turns · 15s · $0.08[0m

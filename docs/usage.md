@@ -47,6 +47,11 @@ Leave it out if your workflow:
 - ran without auto mode for [another reason](https://github.com/anthropics/claude-code-action/blob/main/docs/usage.md#when-auto-mode-doesnt-apply)
   before you added the wrapper
 
+Since Claude Code 2.1.337, a run fails when auto mode could not check a call, even though Claude
+finished: the log says `✘ Finished: unchecked calls`, and why. Set
+`CLAUDE_CODE_DISABLE_UNCHECKED_ACTIONS_ERROR=1` in the step's `env` to keep such a run from failing
+the step.
+
 ### How the wrapper works
 
 `claude-code-action` reads Claude's output itself, so nothing reaches the log while it runs. The wrapper
