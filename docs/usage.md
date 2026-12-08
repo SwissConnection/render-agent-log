@@ -47,9 +47,10 @@ Leave it out if your workflow:
 - ran without auto mode for [another reason](https://github.com/anthropics/claude-code-action/blob/main/docs/usage.md#when-auto-mode-doesnt-apply)
   before you added the wrapper
 
-Since Claude Code 2.1.337, a run fails when auto mode could not check a call, as when the check is
-down, and its red result line says which calls. Set `CLAUDE_CODE_DISABLE_UNCHECKED_ACTIONS_ERROR=1`
-in the step's `env` to keep such a run from failing the step.
+Since Claude Code 2.1.337, a run fails when auto mode could not check a call, even though Claude
+finished: the log says `! Finished: unchecked calls`, and why. Set
+`CLAUDE_CODE_DISABLE_UNCHECKED_ACTIONS_ERROR=1` in the step's `env` to keep such a run from failing
+the step.
 
 ### How the wrapper works
 

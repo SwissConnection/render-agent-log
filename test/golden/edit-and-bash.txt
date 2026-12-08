@@ -561,4 +561,4 @@
 [0m  Documentation can be found at https://nodejs.org/
 ::endgroup::
 ● The bug was an off-by-one in [1;36msrc/sum.js[22;39m. The loop used [1;36mi <= values.length[22;39m, which added [1;36mundefined[22;39m and returned [1;36mNaN[22;39m, and changing it to [1;36mi < values.length[22;39m made [1;36mnpm test[22;39m pass. The two parallel sleeps and [1;36mnode --help[22;39m also ran as requested, with the full help output shown above.
-[32m✻ success · 9 turns · 15s · $0.08[0m
+[32m✔ Finished[0m[38;5;244m · [0m[38;5;244m9 turns · 15s · $0.08[0m

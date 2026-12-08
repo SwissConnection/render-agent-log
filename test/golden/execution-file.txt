@@ -123,4 +123,4 @@
 ● All 3 tests pass now.
 [0m 
 [0m  [1;36mdiscountFor[22;39m stored coupon values as whole percentage points ([1;36mSAVE10: 10[22;39m) while [1;36mtotal[22;39m treated the result as a fraction ([1;36m1 - discountFor(code)[22;39m), so a 10% coupon subtracted 1000% and produced a negative total. The fix stores the discounts as fractions ([1;36m0.1[22;39m, [1;36m0.25[22;39m) to match how [1;36mtotal[22;39m uses them.
-[32m✻ success · 7 turns · 15s · $0.09[0m
+[32m✔ Finished[0m[38;5;244m · [0m[38;5;244m7 turns · 15s · $0.09[0m

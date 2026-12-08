@@ -239,32 +239,36 @@ describe("errors stay red", () => {
 
   test("a run that ends in an error", async () => {
     const lines = (await render(fixture("max-turns"))).split("\n");
-    expect(lines).toContain(red("✻ error_max_turns · 3 turns · 3s · $0.02"));
+    expect(lines.some((line) => line.startsWith(red("✘ Failed: turn limit")))).toBe(true);
+  });
+});
+
+describe("the summary line says whether Claude finished", () => {
+  const summary = async (result: object, denial: object = {}): Promise<string[]> => {
+    const message = JSON.parse(fixture("auto-mode-unchecked").trim().split("\n").at(-1) as string);
+    Object.assign(message, result);
+    Object.assign(message.permission_denials[0], denial);
+    return (await render(JSON.stringify(message))).trimEnd().split("\n");
+  };
+
+  test("an API error after an unchecked call is a failure", async () => {
+    const why = "API Error: 529 Overloaded";
+    const lines = await summary({ terminal_reason: "api_error", result: why });
+    expect(lines[0]?.startsWith(red("✘ Failed: API error"))).toBe(true);
+    expect(visibleLines(lines.slice(1).join("\n"))).toEqual([`└ ${why}`]);
   });
 
-  // Since Claude Code 2.1.337 a success fails when auto mode could not check a call, and its result
-  // is then Claude's reply; on an API error it is the error.
-  test.each([
-    [
-      "auto mode could not check a call",
-      "no_verdict",
-      "auto mode could not check 1 call (Bash): the check gave no verdict",
-    ],
-    ["an API error", undefined, "API Error: 529 Overloaded"],
-  ])("a success that failed on %s names why", async (_, reason, why) => {
-    const messages = fixture("auto-mode-unchecked")
-      .trim()
-      .split("\n")
-      .map((line) => JSON.parse(line));
-    const result = messages.at(-1);
-    result.permission_denials[0].auto_mode_unchecked = reason;
-    if (reason === undefined) result.result = why;
-    const lines = (
-      await render(messages.map((message) => JSON.stringify(message)).join("\n"))
-    ).split("\n");
-    const summary = lines.findIndex((line) => line.startsWith(`${errorColor}✻ success`));
-    expect(visibleLines(lines.slice(summary + 1).join("\n"))).toEqual([`└ ${why}`, ""]);
-    expect(lines[summary + 1]).toContain(errorColor);
+  test("a run told not to fail on unchecked calls does not say it failed", async () => {
+    const lines = await summary({ is_error: false });
+    expect(lines[0]?.startsWith(brightYellow("! Finished: unchecked calls"))).toBe(true);
+    expect(visibleLines(lines.slice(1).join("\n"))).toEqual([
+      "└ auto mode could not check 1 call (Bash): the check gave no verdict",
+    ]);
+  });
+
+  test("a reason this build does not know shows as sent", async () => {
+    const lines = visibleLines((await summary({}, { auto_mode_unchecked: "new" })).join("\n"));
+    expect(lines[1]).toBe("│ auto mode could not check 1 call (Bash): new");
   });
 });
 
