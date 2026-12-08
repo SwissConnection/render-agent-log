@@ -11,7 +11,7 @@ per tool call, with the details folded away. It works on a finished run, or live
 </picture>
 
 That is Claude fixing a failing test
-([the run](https://github.com/SwissConnection/render-agent-log/actions/runs/45712489381/job/139550170967#step:6:282),
+([the run](https://github.com/SwissConnection/render-agent-log/actions/runs/48044858903/job/147403288483#step:6:280),
 [its workflow](.github/workflows/demo.yml)).
 
 ## Quick start
@@ -34,9 +34,9 @@ The log shows what Claude's tools print, so on a public repository anyone can re
 ## What you see
 
 **Denied calls.** When a run is green but did nothing, a denied tool call is a common cause: Claude
-carries on without it.
+carries on without it. The summary line counts them.
 
-<img alt="A Bash call to chmod with a yellow line under it, Denied: This command requires approval, and Claude saying the script is not executable" src="docs/images/denied.png" width="732">
+<img alt="A Bash call to chmod with a yellow line under it, Denied: This command requires approval, Claude saying the script is not executable, and the summary line: Finished, 1 call denied" src="docs/images/denied.png" width="784">
 
 **Edits as diffs**, with the full output of every call one click away.
 
@@ -44,7 +44,7 @@ carries on without it.
 
 **Subagents**, each under the call that started it.
 
-<img alt="An Agent call with the subagent's Grep and Glob calls nested under it" src="docs/images/subagent.png" width="732">
+<img alt="An Agent call with the subagent's Grep and Glob calls nested under it" src="docs/images/subagent.png" width="726">
 
 ## Why not the built-in options?
 
