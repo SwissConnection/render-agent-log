@@ -58,7 +58,6 @@ jobs:
           permission-issues: write
           permission-pull-requests: write
           permission-statuses: write
-          permission-vulnerability-alerts: read
           permission-workflows: write
 
       - uses: renovatebot/github-action@6ade2f452bcca36cb9f578a9ca21cb1f16894fa5 # v48.0.1
@@ -78,6 +77,7 @@ jobs:
           # Self-hosted only: Renovate rejects them in a repository's config file
           RENOVATE_ONBOARDING: "false"
           RENOVATE_REQUIRE_CONFIG: "optional"
+          RENOVATE_ALLOWED_COMMANDS: '["^npm update --package-lock-only --ignore-scripts --min-release-age=3$"]'
 
       # Renovate exits 0 when it gives up on the repository (swissconn-workspace #1315)
       - name: Fail unless Renovate finished the repository
