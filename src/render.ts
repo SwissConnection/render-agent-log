@@ -92,39 +92,36 @@ const failure: Record<Exclude<SDKResultMessage["subtype"], "success">, string> =
 
 interface Ending {
   headline: string;
-  color: Color;
   tone: Tone;
   details: string[];
 }
 
-// Whether Claude finished, and why not. The subtype alone does not say: an API error is a "success"
-// too, with the error as its `result`.
+// How a run ended: the icon and its color say whether it passed, the words whether Claude finished.
+// The subtype says neither: an API error is a "success" too, with the error as its `result`.
 function ending(message: SDKResultMessage): Ending {
   const failed = (why: string, details: string[]): Ending => ({
-    headline: `✘ Failed${why}`,
-    color: red,
+    headline: red(`✘ Failed${why}`),
     tone: "error",
     details,
   });
   if (message.subtype !== "success")
     return failed(`: ${failure[message.subtype] ?? message.subtype}`, message.errors);
+  const { is_error: isError, terminal_reason: reason } = message;
   const unchecked = uncheckedCalls(message.permission_denials);
-  const reason = message.terminal_reason;
-  // A Stop hook runs once Claude has replied, the other hooks before.
+  const details = isError
+    ? [...unchecked, "Claude Code reports the run as failed for this"]
+    : unchecked;
+  if (reason === "hook_stopped" || reason === "tool_deferred") {
+    const headline = isError ? red("✘ Stopped by a hook") : brightYellow("! Stopped by a hook");
+    return { headline, tone: "denied", details };
+  }
+  const finished = isError ? red("✘ Finished") : green("✔ Finished");
+  // A Stop hook runs once Claude has replied
   const replied = reason === "completed" || reason === "stop_hook_prevented";
-  const stopped = reason === "hook_stopped" || reason === "tool_deferred";
-  if (stopped || (replied && unchecked.length > 0))
-    return {
-      headline: stopped ? "! Stopped by a hook" : "! Finished: unchecked calls",
-      color: brightYellow,
-      tone: "denied",
-      details: message.is_error
-        ? [...unchecked, "Claude Code reports the run as failed for this"]
-        : unchecked,
-    };
-  if (message.is_error)
-    return failed(reason === "api_error" ? ": API error" : "", [message.result]);
-  return { headline: "✔ Finished", color: green, tone: "plain", details: [] };
+  if (replied && unchecked.length > 0)
+    return { headline: finished + brightYellow(": unchecked calls"), tone: "denied", details };
+  if (isError) return failed(reason === "api_error" ? ": API error" : "", [message.result]);
+  return { headline: finished, tone: "plain", details: [] };
 }
 
 const seconds = (ms: number): string => `${Math.round(ms / 1000)}s`;
@@ -371,7 +368,7 @@ export class Renderer {
   }
 
   #summary(message: SDKResultMessage): void {
-    const { headline, color, tone, details } = ending(message);
+    const { headline, tone, details } = ending(message);
     const denied = message.permission_denials.length;
     const turns = `${message.num_turns} turn${message.num_turns === 1 ? "" : "s"}`;
     // total_cost_usd is the session's total so far, while turns and duration restart per result.
@@ -380,7 +377,7 @@ export class Renderer {
     this.#line(
       0,
       [
-        color(headline),
+        headline,
         ...(denied > 0 ? [brightYellow(`⚠️ ${calls(denied)} denied`)] : []),
         gray(`${turns} · ${seconds(message.duration_ms)} · ${cost}`),
       ].join(gray(" · ")),

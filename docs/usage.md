@@ -48,7 +48,7 @@ Leave it out if your workflow:
   before you added the wrapper
 
 Since Claude Code 2.1.337, a run fails when auto mode could not check a call, even though Claude
-finished: the log says `! Finished: unchecked calls`, and why. Set
+finished: the log says `✘ Finished: unchecked calls`, and why. Set
 `CLAUDE_CODE_DISABLE_UNCHECKED_ACTIONS_ERROR=1` in the step's `env` to keep such a run from failing
 the step.
 

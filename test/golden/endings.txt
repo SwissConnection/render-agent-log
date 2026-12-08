@@ -3,25 +3,29 @@
 ● A call denied.
 [32m✔ Finished[0m[38;5;244m · [0m[93m⚠️ 1 call denied[0m[38;5;244m · [0m[38;5;244m2 turns · 4s · $0.01[0m
 ● Auto mode could not check a call.
-[93m! Finished: unchecked calls[0m[38;5;244m · [0m[93m⚠️ 1 call denied[0m[38;5;244m · [0m[38;5;244m2 turns · 4s · $0.01[0m
+[31m✘ Finished[0m[93m: unchecked calls[0m[38;5;244m · [0m[93m⚠️ 1 call denied[0m[38;5;244m · [0m[38;5;244m2 turns · 4s · $0.01[0m
 [38;5;244m│[0m [93mauto mode could not check 1 call (Bash): the check gave no verdict[0m
 [38;5;244m└[0m [93mClaude Code reports the run as failed for this[0m
 ● The same, told not to fail the run for it.
-[93m! Finished: unchecked calls[0m[38;5;244m · [0m[93m⚠️ 1 call denied[0m[38;5;244m · [0m[38;5;244m2 turns · 4s · $0.01[0m
+[32m✔ Finished[0m[93m: unchecked calls[0m[38;5;244m · [0m[93m⚠️ 1 call denied[0m[38;5;244m · [0m[38;5;244m2 turns · 4s · $0.01[0m
 [38;5;244m└[0m [93mauto mode could not check 1 call (Bash): the check does not run in this session[0m
 ● Unchecked calls for two reasons, one newer than the renderer.
-[93m! Finished: unchecked calls[0m[38;5;244m · [0m[93m⚠️ 3 calls denied[0m[38;5;244m · [0m[38;5;244m2 turns · 4s · $0.01[0m
+[31m✘ Finished[0m[93m: unchecked calls[0m[38;5;244m · [0m[93m⚠️ 3 calls denied[0m[38;5;244m · [0m[38;5;244m2 turns · 4s · $0.01[0m
 [38;5;244m│[0m [93mauto mode could not check 2 calls (Bash): the check gave no verdict[0m
 [38;5;244m│[0m [93mauto mode could not check 1 call (Bash): new_reason[0m
 [38;5;244m└[0m [93mClaude Code reports the run as failed for this[0m
 ● An unchecked call, then a Stop hook that ends the run.
-[93m! Finished: unchecked calls[0m[38;5;244m · [0m[93m⚠️ 1 call denied[0m[38;5;244m · [0m[38;5;244m2 turns · 4s · $0.01[0m
+[31m✘ Finished[0m[93m: unchecked calls[0m[38;5;244m · [0m[93m⚠️ 1 call denied[0m[38;5;244m · [0m[38;5;244m2 turns · 4s · $0.01[0m
 [38;5;244m│[0m [93mauto mode could not check 1 call (Bash): the check gave no verdict[0m
 [38;5;244m└[0m [93mClaude Code reports the run as failed for this[0m
 ● A hook stops the run before Claude replies.
 [93m! Stopped by a hook[0m[38;5;244m · [0m[38;5;244m2 turns · 4s · $0.01[0m
 ● A hook defers a call.
 [93m! Stopped by a hook[0m[38;5;244m · [0m[38;5;244m2 turns · 4s · $0.01[0m
+● An unchecked call, then a hook stops the run.
+[31m✘ Stopped by a hook[0m[38;5;244m · [0m[93m⚠️ 1 call denied[0m[38;5;244m · [0m[38;5;244m2 turns · 4s · $0.01[0m
+[38;5;244m│[0m [93mauto mode could not check 1 call (Bash): the check gave no verdict[0m
+[38;5;244m└[0m [93mClaude Code reports the run as failed for this[0m
 ● An API error.
 [31m✘ Failed: API error[0m[38;5;244m · [0m[38;5;244m2 turns · 4s · $0.01[0m
 [38;5;244m└[0m [31mAPI Error: 529 Overloaded[0m
