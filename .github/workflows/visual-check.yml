@@ -54,6 +54,8 @@ jobs:
         uses: ./
         with:
           execution-file: ${{ runner.temp }}/execution-file.json
+      - name: auto-mode-unchecked
+        run: render-agent-log < fixtures/claude/auto-mode-unchecked.jsonl
       - name: hostile-output
         run: |
           render-agent-log < fixtures/claude/hostile-output.jsonl
