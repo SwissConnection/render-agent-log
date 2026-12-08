@@ -9,9 +9,9 @@ import { brightYellow, red } from "../src/style.ts";
 import { fixture, liveCommands, render, viewerMarkers, visibleLines } from "./helpers.ts";
 
 const fixtures = [
-  "auto-mode-unchecked",
   "background-bash",
   "edit-and-bash",
+  "endings",
   "highlighting",
   "hostile-output",
   "max-turns",
@@ -240,45 +240,6 @@ describe("errors stay red", () => {
   test("a run that ends in an error", async () => {
     const lines = (await render(fixture("max-turns"))).split("\n");
     expect(lines.some((line) => line.startsWith(red("✘ Failed: turn limit")))).toBe(true);
-  });
-});
-
-describe("the summary line says whether Claude finished", () => {
-  const summary = async (result: object, denial: object = {}): Promise<string[]> => {
-    const message = JSON.parse(fixture("auto-mode-unchecked").trim().split("\n").at(-1) as string);
-    Object.assign(message, result);
-    Object.assign(message.permission_denials[0], denial);
-    return (await render(JSON.stringify(message))).trimEnd().split("\n");
-  };
-
-  test("an API error after an unchecked call is a failure", async () => {
-    const why = "API Error: 529 Overloaded";
-    const lines = await summary({ terminal_reason: "api_error", result: why });
-    expect(lines[0]?.startsWith(red("✘ Failed: API error"))).toBe(true);
-    expect(visibleLines(lines.slice(1).join("\n"))).toEqual([`└ ${why}`]);
-  });
-
-  test("a run told not to fail on unchecked calls does not say it failed", async () => {
-    const lines = await summary({ is_error: false });
-    expect(lines[0]?.startsWith(brightYellow("! Finished: unchecked calls"))).toBe(true);
-    expect(visibleLines(lines.slice(1).join("\n"))).toEqual([
-      "└ auto mode could not check 1 call (Bash): the check gave no verdict",
-    ]);
-  });
-
-  test("a Stop hook that ends the run does not turn the reply into an error", async () => {
-    const lines = await summary({ terminal_reason: "stop_hook_prevented" });
-    expect(lines[0]?.startsWith(brightYellow("! Finished: unchecked calls"))).toBe(true);
-  });
-
-  test.each(["hook_stopped", "tool_deferred"])("%s is not a finished run", async (reason) => {
-    const lines = await summary({ terminal_reason: reason, is_error: false, result: "" });
-    expect(lines[0]?.startsWith(brightYellow("! Stopped by a hook"))).toBe(true);
-  });
-
-  test("a reason this build does not know shows as sent", async () => {
-    const lines = visibleLines((await summary({}, { auto_mode_unchecked: "new" })).join("\n"));
-    expect(lines[1]).toBe("│ auto mode could not check 1 call (Bash): new");
   });
 });
 
