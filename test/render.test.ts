@@ -271,6 +271,11 @@ describe("the summary line says whether Claude finished", () => {
     expect(lines[0]?.startsWith(brightYellow("! Finished: unchecked calls"))).toBe(true);
   });
 
+  test.each(["hook_stopped", "tool_deferred"])("%s is not a finished run", async (reason) => {
+    const lines = await summary({ terminal_reason: reason, is_error: false, result: "" });
+    expect(lines[0]?.startsWith(brightYellow("! Stopped by a hook"))).toBe(true);
+  });
+
   test("a reason this build does not know shows as sent", async () => {
     const lines = visibleLines((await summary({}, { auto_mode_unchecked: "new" })).join("\n"));
     expect(lines[1]).toBe("│ auto mode could not check 1 call (Bash): new");

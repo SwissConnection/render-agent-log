@@ -109,12 +109,13 @@ function ending(message: SDKResultMessage): Ending {
   if (message.subtype !== "success")
     return failed(`: ${failure[message.subtype] ?? message.subtype}`, message.errors);
   const unchecked = uncheckedCalls(message.permission_denials);
-  // A Stop hook runs once Claude has replied
-  const replied =
-    message.terminal_reason === "completed" || message.terminal_reason === "stop_hook_prevented";
-  if (unchecked.length > 0 && replied)
+  const reason = message.terminal_reason;
+  // A Stop hook runs once Claude has replied, the other hooks before.
+  const replied = reason === "completed" || reason === "stop_hook_prevented";
+  const stopped = reason === "hook_stopped" || reason === "tool_deferred";
+  if (stopped || (replied && unchecked.length > 0))
     return {
-      headline: "! Finished: unchecked calls",
+      headline: stopped ? "! Stopped by a hook" : "! Finished: unchecked calls",
       color: brightYellow,
       tone: "denied",
       details: message.is_error
@@ -122,7 +123,7 @@ function ending(message: SDKResultMessage): Ending {
         : unchecked,
     };
   if (message.is_error)
-    return failed(message.terminal_reason === "api_error" ? ": API error" : "", [message.result]);
+    return failed(reason === "api_error" ? ": API error" : "", [message.result]);
   return { headline: "✔ Finished", color: green, tone: "plain", details: [] };
 }
 
