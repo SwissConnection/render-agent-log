@@ -114,9 +114,21 @@ stays plain.
   <img alt="Two Read calls and an Edit call: the file in the fold highlighted with numbered lines, and the diff's context highlighted around its red and green changed lines" src="images/highlighting-light.png" width="658">
 </picture>
 
-**Failures** in red, with the reason under the summary line.
+**How the run ended**, on the summary line. The icon and its color say whether the run passed, the words
+whether Claude finished, and yellow marks what to look at.
 
-<img alt="A run that hit its turn limit: the summary line in red with the error under it" src="images/max-turns.png" width="640">
+| Summary line | What happened |
+|---|---|
+| `✔ Finished` | Claude finished. Whether it did the task well is for you to judge |
+| `✘ Finished: unchecked calls` | Claude finished, but [auto mode](#auto-mode) could not check some calls, so Claude Code fails the run. `✔` if you told it not to |
+| `! Stopped by a hook` | One of your hooks ended the run before Claude replied, or deferred a call. `✘` if calls went unchecked too |
+| `✘ Failed: …` | An API error, a limit or a crash cut Claude off |
+
+`⚠️ N calls denied` follows any of them when calls were denied.
+
+<img alt="Four endings: Finished in green, Finished with 1 call denied in yellow, a red Finished with unchecked calls and the reason in yellow, and the same with a green Finished" src="images/endings.png" width="726">
+
+<img alt="A run that hit its turn limit: Failed, turn limit in red on the summary line, with the error under it" src="images/max-turns.png" width="622">
 
 The [visual check](https://github.com/SwissConnection/render-agent-log/actions/workflows/visual-check.yml?query=branch%3Amain)
 renders every fixture the tests use; its latest run shows the rest.
