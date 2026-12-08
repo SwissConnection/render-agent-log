@@ -30,8 +30,8 @@
     executionMode: "branch",
     installTools: { node: {}, npm: {} },
   },
-  // A security fix skips the release age, and npm fails on a pinned version younger than it
-  vulnerabilityAlerts: { postUpgradeTasks: { commands: [] } },
+  // Its security PRs skip the release age, and the task above fails while a pinned version is younger
+  vulnerabilityAlerts: { enabled: false },
 
   prBodyTemplate: "<!-- dependencies.yml writes this description (.github/scripts/dependency-note.sh). -->{{{warnings}}}",
   fetchChangeLogs: "off",
