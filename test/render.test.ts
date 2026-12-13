@@ -177,6 +177,61 @@ test("a background command's end says how long it ran when the CLI does", async 
   ]);
 });
 
+describe("a reply the log shows was not the last word", () => {
+  const reply = (uuid: string, id: string, text: string, fields: object = {}) => ({
+    type: "assistant",
+    uuid,
+    parent_tool_use_id: null,
+    message: { id, content: [{ type: "text", text }] },
+    ...fields,
+  });
+  const lines = (messages: object[]) => {
+    const renderer = new Renderer();
+    return visibleLines(
+      messages.map((message) => renderer.render(message as unknown as SDKMessage)).join(""),
+    );
+  };
+
+  test("marks the last line of a reply cut off, and a reply that replaces it", () => {
+    expect(
+      lines([
+        reply("u1", "m1", "The tests pass.\nSo I will now upd", { aborted: true }),
+        reply("u2", "m2", "So I will now update the README.", { supersedes: ["u1"] }),
+      ]),
+    ).toEqual([
+      "● The tests pass.",
+      "  So I will now upd (cut off)",
+      "· replaces an earlier reply",
+      "● So I will now update the README.",
+      "",
+    ]);
+  });
+
+  test("counts a reply's blocks, each its own message, as one reply", () => {
+    const replaced = lines([
+      reply("u1", "m1", "Reading the file."),
+      reply("u2", "m1", "Then the tests."),
+      reply("u3", "m2", "Reading it again."),
+      reply("u4", "m3", "Done.", { supersedes: ["u1", "u2", "u3"] }),
+    ]);
+    expect(replaced).toContain("· replaces 2 earlier replies");
+  });
+
+  test("claims no more than earlier messages when one it replaces was not a reply", () => {
+    const replaced = lines([
+      reply("u1", "m1", "Running the tests."),
+      {
+        type: "user",
+        uuid: "u2",
+        parent_tool_use_id: null,
+        message: { content: "Retrying." },
+      },
+      reply("u3", "m2", "Done.", { supersedes: ["u1", "u2"] }),
+    ]);
+    expect(replaced).toContain("· replaces earlier messages");
+  });
+});
+
 // A subagent's results come without tool_use_result. Each main-thread result here has both.
 describe("a result without tool_use_result", () => {
   const messagesOf = (name: string) =>

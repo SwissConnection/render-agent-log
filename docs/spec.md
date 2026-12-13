@@ -44,6 +44,8 @@ dropped silently and never crashes the renderer.
 | `system/init` | gray `✻ <model> · <cwd>` line, for each `init` (a resumed session sends another) |
 | assistant `text` | `●` prose with a small Markdown subset turned into ANSI: bold, inline code (bold cyan), headings (bold), lists (markers kept), code fences (gray). Lines after the first are indented under it |
 | assistant `thinking` | gray `✻` and gray italic text, indented like `text`. Thinking without text (only a signature, the default) prints nothing |
+| assistant message with `aborted` (cut off before its `stop_reason`) | as usual, with a gray `(cut off)` after its last line |
+| assistant message with `supersedes` | a gray `· replaces an earlier reply` line before it (`N earlier replies`, counting blocks that share `message.id` as one), or `· replaces earlier messages` (`an earlier message`) when a named message was not a reply shown, such as a refused attempt's tool results. The log cannot take back the lines of the messages it replaces |
 | assistant `tool_use` | green `●` **Tool**(main argument, one line, ≤140 characters; a path under `cwd` relative to it) |
 | user `tool_result` | up to 3 preview lines that are not blank, the last under `└` and the ones above it under `│` (gray, red if `is_error`; not Claude Code's `⎿`, which falls back to a wider font in the log). Then, when the preview does not show all of it, the full output in `::group::… N lines`, indented |
 | Read result | a text file's `tool_use_result.file.content`, numbered from `startLine` and highlighted in a language rule 8 knows. The numbers are right-aligned, gray in the fold, and followed by two spaces, not the tool's tab. The preview skips blank lines. Other reads (images, PDFs, notebooks) show `content` |

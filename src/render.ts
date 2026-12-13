@@ -178,6 +178,8 @@ export class Renderer {
   // The calls the last printed line sits under. A line for another call first repeats its header.
   #context: string[] = [];
   #cwd = "";
+  // The message.id of each assistant message shown, by uuid: the reply it is a block of.
+  readonly #replies = new Map<string, string>();
   #out: string[] = [];
 
   // The log text for one message: whole lines and whole groups, or "" for one that prints nothing.
@@ -310,6 +312,12 @@ export class Renderer {
 
   #assistant(message: SDKAssistantMessage): void {
     const chain = this.#chainOf(message.parent_tool_use_id);
+    if (message.supersedes !== undefined && message.supersedes.length > 0) {
+      this.#enter(chain);
+      this.#line(chain.length, gray(`· replaces ${this.#replaced(message.supersedes)}`));
+    }
+    this.#replies.set(message.uuid, message.message.id);
+    const start = this.#out.length;
     for (const block of message.message.content) {
       switch (block.type) {
         case "text": {
@@ -333,6 +341,17 @@ export class Renderer {
           this.#line(chain.length, gray(`· ${block.type}`));
       }
     }
+    if (message.aborted && this.#out.length > start)
+      this.#out.push(`${this.#out.pop()} ${gray("(cut off)")}`);
+  }
+
+  // What a message replaces: earlier replies, or earlier messages when it names one that was not a
+  // reply, such as a refused attempt's tool results.
+  #replaced(uuids: string[]): string {
+    const replies = new Set(uuids.map((uuid) => this.#replies.get(uuid)));
+    if (replies.has(undefined))
+      return uuids.length === 1 ? "an earlier message" : "earlier messages";
+    return replies.size === 1 ? "an earlier reply" : `${replies.size} earlier replies`;
   }
 
   #user(message: SDKUserMessage | SDKUserMessageReplay): void {
