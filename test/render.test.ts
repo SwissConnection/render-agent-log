@@ -15,6 +15,7 @@ const fixtures = [
   "highlighting",
   "hostile-output",
   "max-turns",
+  "replaced-replies",
   "subagent",
   "subagents-background",
   "thinking",
