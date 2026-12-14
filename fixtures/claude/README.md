@@ -1,8 +1,8 @@
 # Claude Code fixtures
 
-Real `claude -p … --output-format stream-json --verbose` streams, one `SDKMessage` per line, plus two
-hand-made streams: hostile tool output, and every way a run ends. The renderer's golden files and
-targeted tests read these.
+Real `claude -p … --output-format stream-json --verbose` streams, one `SDKMessage` per line, plus three
+hand-made streams: hostile tool output, every way a run ends, and replies cut off or replaced. The
+renderer's golden files and targeted tests read these.
 
 | File | Covers |
 |---|---|
@@ -14,6 +14,7 @@ targeted tests read these.
 | `max-turns.jsonl` | `--max-turns 2`: the final `result` is `error_max_turns` with `is_error: true` and `errors` |
 | `hostile-output.jsonl` | Hand-made (see below) |
 | `endings.jsonl` | Hand-made: every way a run ends, each a reply that names it and its `result`. Its fields follow the types of Agent SDK 0.3.337, except the made-up `new_reason` |
+| `replaced-replies.jsonl` | Hand-made, with the types of Agent SDK 0.3.337: a reply cut off mid-word (`aborted`) and the one that replaces it (`supersedes`); one that replaces two replies, the first a text and a cut-off call; one that replaces a call and its result |
 | `background-bash.jsonl` | Claude Code 2.1.322, captured locally and sanitized (paths; `init`'s plugin, skill and command lists emptied): two parallel Bash calls with `run_in_background`, whose results only say where the output goes. Each ends after the turn's `result`, which a new `init` and turn follow: the one started second ends first (`completed`, exit code 0), then the first (`failed`, exit code 1) |
 | `tool-search.jsonl` | Claude Code 2.1.333, captured locally and sanitized like `background-bash.jsonl`: a ToolSearch call for two tools, whose result's `content` is one `tool_reference` block, for the one it loaded |
 | `execution-file.json` | `claude-code-action`'s `execution_file` from a `demo.yml` run, as the action writes it: one pretty-printed JSON array. Claude fixes the demo shop's failing test: Bash, Grep, Read, an Edit, a failed `cd` |
