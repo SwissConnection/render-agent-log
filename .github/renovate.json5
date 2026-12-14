@@ -24,8 +24,12 @@
 
   // Renovate moves only package.json's packages. This moves the rest of the lock in the same PR, which
   // its own lockFileMaintenance would not: that is a second PR, without the release age.
+  // The SDK's platform packages come out up to two days after the SDK, and npm leaves one that is too
+  // young out of the lock, which `npm ci` then refuses: they go by the SDK's age instead.
   postUpgradeTasks: {
-    commands: ["npm update --package-lock-only --ignore-scripts --min-release-age=3"],
+    commands: [
+      "npm update --package-lock-only --ignore-scripts --min-release-age=3 --min-release-age-exclude=@anthropic-ai/claude-agent-sdk-*",
+    ],
     fileFilters: ["package-lock.json"],
     executionMode: "branch",
     installTools: { node: {}, npm: {} },
