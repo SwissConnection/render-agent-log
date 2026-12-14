@@ -82,7 +82,16 @@ jobs:
         with:
           node-version: 24 # the Action's runtime (runs.using: node24), not the newest Node
           cache: npm
-      - run: npm ci
+      # What npm says when the lock does not install, without its usage text, for the note
+      - name: npm ci
+        run: |
+          set -euo pipefail
+          npm ci 2>&1 | tee "$RUNNER_TEMP/npm-ci.log" || {
+            mkdir -p "$RUNNER_TEMP/types"
+            sed -nE 's/^npm error ?//p' "$RUNNER_TEMP/npm-ci.log" | sed '/^Clean install a project$/,$d' |
+              head -c 2000 >"$RUNNER_TEMP/types/install.txt"
+            exit 1
+          }
       # tsc names each message type the renderer does not handle (AGENTS.md rule 1); the diff is for reading
       - name: Typecheck, and the SDK's types against the merge base's
         env:
@@ -125,7 +134,8 @@ jobs:
             } >"$out/diff.md"
           fi
           cat "$out/typecheck.md"
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+      - if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: types
           path: ${{ runner.temp }}/types/

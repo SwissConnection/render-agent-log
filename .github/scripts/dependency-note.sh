@@ -65,6 +65,14 @@ compose() {
   echo
   echo "> [!NOTE]"
   echo "> $card"
+  if [[ -s $dir/install.txt ]]; then
+    echo ">"
+    echo "> \`npm ci\` failed, and the checks and the review need it:"
+    echo ">"
+    echo '> ```text'
+    sed 's/^/> /' <<<"$(<"$dir/install.txt")"
+    echo '> ```'
+  fi
   echo
   moved "$dir"
   echo
