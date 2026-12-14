@@ -120,7 +120,7 @@ whether Claude finished, and yellow marks what to look at.
 | Summary line | What happened |
 |---|---|
 | `✔ Finished` | Claude finished. Whether it did the task well is for you to judge |
-| `✘ Finished: unchecked calls` | Claude finished, but [auto mode](#auto-mode) could not check some calls, so Claude Code fails the run. `✔` if you told it not to |
+| `✘ Finished: unchecked calls` | Claude finished, but some calls were refused unchecked: [auto mode](#auto-mode) could not check them, or, outside it, nobody could approve them. Claude Code fails the run. `✔` if you told it not to |
 | `! Stopped by a hook` | One of your hooks ended the run before Claude replied, or deferred a call. `✘` if calls went unchecked too |
 | `✘ Failed: …` | An API error, a limit or a crash cut Claude off |
 

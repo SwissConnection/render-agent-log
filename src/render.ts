@@ -67,11 +67,12 @@ const calls = (count: number): string => `${count} call${count === 1 ? "" : "s"}
 type Unchecked = NonNullable<SDKPermissionDenial["auto_mode_unchecked"]>;
 
 const uncheckedReason: Record<Unchecked, string> = {
-  no_verdict: "the check gave no verdict",
-  no_check_in_session: "the check does not run in this session",
+  no_verdict: "auto mode's check gave no verdict",
+  no_check_in_session: "auto mode's check does not run in this session",
+  nobody_to_ask: "outside auto mode, nobody could be asked to approve",
 };
 
-// The calls auto mode refused without a verdict, a line per reason. A reason newer than this build
+// The calls refused without auto mode's check, a line per reason. A reason newer than this build
 // shows as Claude Code names it.
 function uncheckedCalls(denials: SDKPermissionDenial[]): string[] {
   const tools = new Map<Unchecked, string[]>();
@@ -79,7 +80,7 @@ function uncheckedCalls(denials: SDKPermissionDenial[]): string[] {
     if (reason !== undefined) tools.set(reason, [...(tools.get(reason) ?? []), oneLine(name)]);
   return [...tools].map(([reason, names]) => {
     const why = uncheckedReason[reason] ?? reason;
-    return `auto mode could not check ${calls(names.length)} (${[...new Set(names)].join(", ")}): ${why}`;
+    return `${calls(names.length)} refused unchecked (${[...new Set(names)].join(", ")}): ${why}`;
   });
 }
 

@@ -4,19 +4,23 @@
 [32m✔ Finished[0m[38;5;244m · [0m[93m⚠️ 1 call denied[0m[38;5;244m · [0m[38;5;244m2 turns · 4s · $0.01[0m
 ● Auto mode could not check a call.
 [31m✘ Finished[0m[93m: unchecked calls[0m[38;5;244m · [0m[93m⚠️ 1 call denied[0m[38;5;244m · [0m[38;5;244m2 turns · 4s · $0.01[0m
-[38;5;244m│[0m [93mauto mode could not check 1 call (Bash): the check gave no verdict[0m
+[38;5;244m│[0m [93m1 call refused unchecked (Bash): auto mode's check gave no verdict[0m
 [38;5;244m└[0m [93mClaude Code reports the run as failed for this[0m
 ● The same, told not to fail the run for it.
 [32m✔ Finished[0m[93m: unchecked calls[0m[38;5;244m · [0m[93m⚠️ 1 call denied[0m[38;5;244m · [0m[38;5;244m2 turns · 4s · $0.01[0m
-[38;5;244m└[0m [93mauto mode could not check 1 call (Bash): the check does not run in this session[0m
+[38;5;244m└[0m [93m1 call refused unchecked (Bash): auto mode's check does not run in this session[0m
+● Nobody to approve a call outside auto mode.
+[31m✘ Finished[0m[93m: unchecked calls[0m[38;5;244m · [0m[93m⚠️ 1 call denied[0m[38;5;244m · [0m[38;5;244m2 turns · 4s · $0.01[0m
+[38;5;244m│[0m [93m1 call refused unchecked (Bash): outside auto mode, nobody could be asked to approve[0m
+[38;5;244m└[0m [93mClaude Code reports the run as failed for this[0m
 ● Unchecked calls for two reasons, one newer than the renderer.
 [31m✘ Finished[0m[93m: unchecked calls[0m[38;5;244m · [0m[93m⚠️ 3 calls denied[0m[38;5;244m · [0m[38;5;244m2 turns · 4s · $0.01[0m
-[38;5;244m│[0m [93mauto mode could not check 2 calls (Bash): the check gave no verdict[0m
-[38;5;244m│[0m [93mauto mode could not check 1 call (Bash): new_reason[0m
+[38;5;244m│[0m [93m2 calls refused unchecked (Bash): auto mode's check gave no verdict[0m
+[38;5;244m│[0m [93m1 call refused unchecked (Bash): new_reason[0m
 [38;5;244m└[0m [93mClaude Code reports the run as failed for this[0m
 ● An unchecked call, then a Stop hook that ends the run.
 [31m✘ Finished[0m[93m: unchecked calls[0m[38;5;244m · [0m[93m⚠️ 1 call denied[0m[38;5;244m · [0m[38;5;244m2 turns · 4s · $0.01[0m
-[38;5;244m│[0m [93mauto mode could not check 1 call (Bash): the check gave no verdict[0m
+[38;5;244m│[0m [93m1 call refused unchecked (Bash): auto mode's check gave no verdict[0m
 [38;5;244m└[0m [93mClaude Code reports the run as failed for this[0m
 ● A hook stops the run before Claude replies.
 [93m! Stopped by a hook[0m[38;5;244m · [0m[38;5;244m2 turns · 4s · $0.01[0m
@@ -24,7 +28,7 @@
 [93m! Stopped by a hook[0m[38;5;244m · [0m[38;5;244m2 turns · 4s · $0.01[0m
 ● An unchecked call, then a hook stops the run.
 [31m✘ Stopped by a hook[0m[38;5;244m · [0m[93m⚠️ 1 call denied[0m[38;5;244m · [0m[38;5;244m2 turns · 4s · $0.01[0m
-[38;5;244m│[0m [93mauto mode could not check 1 call (Bash): the check gave no verdict[0m
+[38;5;244m│[0m [93m1 call refused unchecked (Bash): auto mode's check gave no verdict[0m
 [38;5;244m└[0m [93mClaude Code reports the run as failed for this[0m
 ● An API error.
 [31m✘ Failed: API error[0m[38;5;244m · [0m[38;5;244m2 turns · 4s · $0.01[0m
