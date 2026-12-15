@@ -5,7 +5,7 @@ import { join } from "node:path";
 import type { SDKMessage } from "@anthropic-ai/claude-agent-sdk";
 import { describe, expect, test } from "vitest";
 import { Renderer } from "../src/render.ts";
-import { brightYellow, red } from "../src/style.ts";
+import { bold, brightYellow, code, red } from "../src/style.ts";
 import { fixture, liveCommands, render, viewerMarkers, visibleLines } from "./helpers.ts";
 
 const fixtures = [
@@ -176,6 +176,13 @@ test("a background command's end says how long it ran when the CLI does", async 
     '└ Background command "Run build-style command in background" completed (exit code 0) · 3s',
     '└ Background command "Run failing test-style command in background" failed with exit code 1',
   ]);
+});
+
+test("a code span inside bold text is inline code, and the bold resumes after it", async () => {
+  const log = await render(fixture("highlighting"));
+  const line = visibleLines(log).find((visible) => visible.includes("web/format.ts:"));
+  expect(line).toMatch(/^ {2}- web\/format\.ts: the new comment line/);
+  expect(log).toContain(`${code("web/format.ts")}${bold(":")} the new comment line`);
 });
 
 describe("a reply the log shows was not the last word", () => {
