@@ -17,6 +17,7 @@ renderer's golden files and targeted tests read these.
 | `replaced-replies.jsonl` | Hand-made, with the types of Agent SDK 0.3.337: a reply cut off mid-word (`aborted`) and the one that replaces it (`supersedes`); one that replaces two replies, the first a text and a cut-off call; one that replaces a call and its result |
 | `background-bash.jsonl` | Claude Code 2.1.322, captured locally and sanitized (paths; `init`'s plugin, skill and command lists emptied): two parallel Bash calls with `run_in_background`, whose results only say where the output goes. Each ends after the turn's `result`, which a new `init` and turn follow: the one started second ends first (`completed`, exit code 0), then the first (`failed`, exit code 1) |
 | `tool-search.jsonl` | Claude Code 2.1.333, captured locally and sanitized like `background-bash.jsonl`: a ToolSearch call for two tools, whose result's `content` is one `tool_reference` block, for the one it loaded |
+| `hooks.jsonl` | Claude Code 2.1.345, captured locally and sanitized like `background-bash.jsonl`, without its `rate_limit_event` and `init`'s timings and socket path: two `SessionStart` hooks, one printing plain text and one a `systemMessage`, which arrives only in its `hook_response`; a `UserPromptSubmit` hook, whose `systemMessage` arrives as `informational` |
 | `execution-file.json` | `claude-code-action`'s `execution_file` from a `demo.yml` run, as the action writes it: one pretty-printed JSON array. Claude fixes the demo shop's failing test: Bash, Grep, Read, an Edit, a failed `cd` |
 
 Shapes worth knowing:

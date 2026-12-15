@@ -13,6 +13,7 @@ const fixtures = [
   "edit-and-bash",
   "endings",
   "highlighting",
+  "hooks",
   "hostile-output",
   "max-turns",
   "replaced-replies",
@@ -324,6 +325,32 @@ describe("hostile output", () => {
 
   test("renders to no line GitHub's log viewer draws as a marker", async () => {
     expect(viewerMarkers(await render(fixture("hostile-output")))).toEqual([]);
+  });
+});
+
+describe("a SessionStart hook", () => {
+  const line = (stdout: string, outcome = "success") =>
+    visibleLines(
+      new Renderer().render({
+        type: "system",
+        subtype: "hook_response",
+        hook_event: "SessionStart",
+        hook_name: "SessionStart:startup",
+        stdout,
+        outcome,
+      } as unknown as SDKMessage),
+    )[0];
+  const message = JSON.stringify({ systemMessage: "The cache is cold." });
+
+  test("shows what it tells the user", () => {
+    expect(line(message)).toBe("· SessionStart:startup says: The cache is cold.");
+  });
+
+  test("shows how it ended when it tells the user nothing, or failed", () => {
+    for (const stdout of ["", "plain text", "null", "{}"]) {
+      expect(line(stdout)).toBe("· hook SessionStart:startup: success");
+    }
+    expect(line(message, "error")).toBe("· hook SessionStart:startup: error");
   });
 });
 
