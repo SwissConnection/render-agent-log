@@ -13,6 +13,7 @@ const fixtures = [
   "edit-and-bash",
   "endings",
   "highlighting",
+  "hooks",
   "hostile-output",
   "max-turns",
   "replaced-replies",

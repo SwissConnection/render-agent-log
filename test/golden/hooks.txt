@@ -1,0 +1,6 @@
+[38;5;244m· hook SessionStart:startup: success[0m
+[38;5;244m· SessionStart:startup says: The build cache is empty: the first test run takes longer.[0m
+[38;5;244m✻ claude-haiku-5-5 · /home/runner/work/demo/demo[0m
+[38;5;244m· UserPromptSubmit says: 2 files are not committed.[0m
+● ready
+[32m✔ Finished[0m[38;5;244m · [0m[38;5;244m1 turn · 2s · $0.00[0m
