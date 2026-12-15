@@ -1,6 +1,7 @@
 import type {
   SDKActiveGoalMessage,
   SDKAssistantMessage,
+  SDKHookResponseMessage,
   SDKMessage,
   SDKPermissionDenial,
   SDKPermissionDeniedMessage,
@@ -61,6 +62,18 @@ const taskColor: Record<SDKTaskNotificationMessage["status"], Color> = {
   failed: red,
   stopped: brightYellow,
 };
+
+// A hook's line: what it tells the user, in Claude Code's words for it, else how it ended. Only a
+// SessionStart hook's message is read here: other events' arrive as `informational`.
+function hookNote({ hook_event, hook_name, outcome, stdout }: SDKHookResponseMessage): string {
+  if (hook_event === "SessionStart" && outcome === "success") {
+    try {
+      const { systemMessage } = JSON.parse(stdout);
+      if (typeof systemMessage === "string") return `· ${hook_name} says: ${systemMessage}`;
+    } catch {}
+  }
+  return `· hook ${hook_name}: ${outcome}`;
+}
 
 const calls = (count: number): string => `${count} call${count === 1 ? "" : "s"}`;
 
@@ -282,10 +295,7 @@ export class Renderer {
       case "model_refusal_no_fallback":
         return [red, `· ${message.content}`];
       case "hook_response":
-        return [
-          message.outcome === "error" ? red : gray,
-          `· hook ${message.hook_name}: ${message.outcome}`,
-        ];
+        return [message.outcome === "error" ? red : gray, hookNote(message)];
       case "elicitation_complete":
       case "memory_recall":
       case "mirror_error":
