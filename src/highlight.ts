@@ -5,6 +5,17 @@ import hljs from "highlight.js";
 // Every language highlight.js has is registered; a file's extension finds its language among their
 // names and aliases.
 
+// highlight.js 11.13's Python property rule, `.name` not followed by `(` or `[`, lets the name give
+// back its last character to satisfy the lookahead: `self.stock[sku]` colors `stoc` alone. Refusing
+// a following name character too leaves such a name uncolored, as in 11.12. Not yet reported
+// upstream; the patch goes once it is fixed there. The grammar compiles on first use, so patching
+// its definition here is enough.
+for (const mode of hljs.getLanguage("python")?.contains ?? []) {
+  if (typeof mode.scope === "object" && mode.scope[2] === "property" && Array.isArray(mode.match)) {
+    mode.match[2] = /(?!\p{XID_Continue}|\s*[([])/u;
+  }
+}
+
 // Extensions that are no alias of the language they are usually in.
 const byExtension: Record<string, string> = {
   cfg: "ini",
