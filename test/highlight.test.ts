@@ -61,3 +61,16 @@ describe.each(languages)("%s", (language) => {
     }
   });
 });
+
+// highlight.js 11.13's Python grammar colored `self.stock[sku]` as `stoc` and `k`.
+test("Python colors a name before `[` whole or not at all", () => {
+  const lines = [
+    "self.stock[sku] = 1",
+    "self.ab[1]",
+    "self.stock_2[i]",
+    "foo.Bar[int]",
+    "x.naïve[0]",
+  ];
+  const insideName = new RegExp(`\\p{XID_Continue}${sgrCodes.source}\\p{XID_Continue}`, "u");
+  for (const line of highlight(lines, "python")) expect(line, line).not.toMatch(insideName);
+});
