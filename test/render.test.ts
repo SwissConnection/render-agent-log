@@ -361,6 +361,36 @@ describe("a SessionStart hook", () => {
   });
 });
 
+describe("an API retry", () => {
+  const line = (fields: object) =>
+    visibleLines(
+      new Renderer().render({
+        type: "system",
+        subtype: "api_retry",
+        attempt: 1,
+        max_retries: 10,
+        retry_delay_ms: 60_000,
+        error_status: 429,
+        error: "rate_limit",
+        ...fields,
+      } as unknown as SDKMessage),
+    )[0];
+
+  test("that waits for the usage limit says when it resets, in UTC", () => {
+    const usage_limit = { rate_limit_type: "five_hour", resets_at: 1798260000 };
+    expect(line({ usage_limit })).toBe(
+      "· API retry 1/10 (429): rate_limit · five_hour limit resets 2026-12-26 04:40 UTC",
+    );
+    expect(line({ usage_limit: { resets_at: 1798260000 } })).toBe(
+      "· API retry 1/10 (429): rate_limit · limit resets 2026-12-26 04:40 UTC",
+    );
+  });
+
+  test("that does not is the attempt and the error", () => {
+    expect(line({})).toBe("· API retry 1/10 (429): rate_limit");
+  });
+});
+
 describe("a message the build does not know", () => {
   // One visible line, not in the error color: the run did not fail.
   const expectOneLine = (message: unknown, text: string) => {

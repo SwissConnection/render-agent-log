@@ -1,5 +1,6 @@
 import type {
   SDKActiveGoalMessage,
+  SDKAPIRetryMessage,
   SDKAssistantMessage,
   SDKHookResponseMessage,
   SDKMessage,
@@ -138,6 +139,16 @@ function ending(message: SDKResultMessage): Ending {
   return { headline: finished, tone: "plain", details: [] };
 }
 
+// When the usage limit a retry waits for resets. With the date: a seven_day limit can reset days after
+// the line.
+function resetNote({
+  rate_limit_type,
+  resets_at,
+}: NonNullable<SDKAPIRetryMessage["usage_limit"]>): string {
+  const at = new Date(resets_at * 1000).toISOString().slice(0, 16).replace("T", " ");
+  return `${rate_limit_type === undefined ? "" : `${rate_limit_type} `}limit resets ${at} UTC`;
+}
+
 const seconds = (ms: number): string => `${Math.round(ms / 1000)}s`;
 
 // How a task ended: a command's own summary, which holds its exit code, and how long it ran when the
@@ -270,9 +281,10 @@ export class Renderer {
         return [gray, `✻ ${message.model} · ${message.cwd}`];
       case "api_retry": {
         const status = message.error_status === null ? "" : ` (${message.error_status})`;
+        const retry = `· API retry ${message.attempt}/${message.max_retries}${status}: ${message.error}`;
         return [
           brightYellow,
-          `· API retry ${message.attempt}/${message.max_retries}${status}: ${message.error}`,
+          message.usage_limit ? `${retry} · ${resetNote(message.usage_limit)}` : retry,
         ];
       }
       case "session_writes_lost":
