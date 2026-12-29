@@ -10,6 +10,8 @@ const unsafe =
   /\x1b[\]PX^_].*?(?:\x07|\x1b\\|\x9c|$)|[\x90\x98\x9d\x9e\x9f].*?(?:\x07|\x1b\\|\x9c|$)|\x1b\[[0-?]*[ -/]*[@-~]|\x9b[0-?]*[ -/]*[@-~]|\x1b[ -/]*[0-~]|[\x00-\x08\x0a-\x1f\x7f-\x9f]/g;
 // biome-ignore lint/suspicious/noControlCharactersInRegex: matching control characters is the point
 const sgr = /^\x1b\[[0-9;:]*m$/;
+// Underline off
+const inert = "\x1b[24m";
 
 export function splitLines(text: string): string[] {
   return text.split(/\r\n|\r|\n/);
@@ -41,9 +43,11 @@ export function truncate(text: string, max: number): string {
   return points.length <= max ? text : `${points.slice(0, max - 1).join("")}…`;
 }
 
-// Breaks every `##[` for the runner, with an SGR code that changes nothing between the `#`s, and
-// for GitHub's log viewer, which looks past that code, with a zero-width space before the name
-// (spec, output rule 2).
+// Breaks what the runner and GitHub's log viewer would read as their own, with an SGR code that
+// changes nothing: `##[` between the `#`s for the runner, and a marker after its `[` for the viewer,
+// which draws these names without the `##` too (spec, output rule 2).
 export function defuse(line: string): string {
-  return line.replaceAll("##[", "#\x1b[24m#[\u200b");
+  return line
+    .replaceAll("##[", `#${inert}#[${inert}`)
+    .replace(/\[(?=(?:command|section|verbose|group|endgroup)\])/gi, `[${inert}`);
 }
