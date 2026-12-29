@@ -31,13 +31,14 @@ export function visibleLines(log: string): string[] {
   return lines;
 }
 
-// The lines GitHub's log viewer would draw as a marker (a fold, a red error line), by what the visual
-// check shows: it looks past SGR codes, and past a stray character around the second `#`, but not
-// into the name.
+// The lines GitHub's log viewer would draw as a marker (a fold, a red error line, a blue command), by
+// what the visual check shows: some names need no `##`, and it looks past SGR codes, except one right
+// after the `[`, and past a stray character around the second `#`.
 export function viewerMarkers(log: string): string[] {
   // biome-ignore lint/suspicious/noControlCharactersInRegex: removes SGR codes
-  const plain = log.replace(/\x1b\[[0-9;:]*m/g, "");
-  const marker = /#[^\p{L}\p{N}]?#[^\p{L}\p{N}]?\[(group|endgroup|warning|error)\]/u;
+  const plain = log.replace(/(?<!\[)\x1b\[[0-9;:]*m/g, "");
+  const marker =
+    /#[^\p{L}\p{N}]?#[^\p{L}\p{N}]?\[(warning|error)\]|\[(command|section|verbose|group|endgroup)\]/iu;
   return plain.split(/\r\n|\r|\n/).filter((line) => marker.test(line));
 }
 
