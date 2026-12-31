@@ -1,4 +1,5 @@
 {
+  "autoCompactWindow": 1000000,
   "autoMemoryEnabled": false,
   "permissions": {
     "allow": ["Bash", "Read", "Grep", "Glob", "Edit", "Write", "WebFetch", "WebSearch"]
