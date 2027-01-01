@@ -13,9 +13,9 @@ Make the job log of a Claude Code run read like the Claude Code terminal: a `●
 short `└` preview of its output, the full output folded into a collapsed group, the agent's text as
 prose, and a one-line summary at the end.
 
-**Scope: Claude Code, in GitHub Actions logs.** Other agents, HTML, local terminals and step summaries
-are out of scope until the core has been used for real. The code keeps a seam where another input
-format could plug in, but none is built.
+**Scope: Claude Code and Grok Build, in GitHub Actions logs.** Other agents, HTML, local terminals and
+step summaries are out of scope. Everything below is about Claude Code; [Grok Build](#grok-build) says
+what differs there.
 
 ## Input contract
 
@@ -36,6 +36,33 @@ the wrapper sees (the SDK exports this union only as what a `Transport` reads). 
 the SDK adds a message type, `tsc` fails in that PR, and that failure is the work item.
 At runtime, a message the build did not know about prints as one gray line that says so. It is never
 dropped silently and never crashes the renderer.
+
+### Grok Build
+
+`grok -p … --output-format streaming-messages-json` writes Claude's message format, so a Grok run is
+translated into the messages above as it is read (`src/grok.ts`), and rendered like any other. A stream
+is Grok's when its `init` has no `claude_code_version`. Grok publishes no types for the stream: the
+contract is its headless guide (`~/.grok/docs/user-guide/14-headless-mode.md`, which each version
+installs), the `ToolOutput` enum of `xai-org/grok-build`, which trails the releases by months, and the
+real runs in `fixtures/grok`. What the translation does:
+
+| In Grok's stream | Becomes |
+|---|---|
+| a tool result whose `content` is Grok's tool output as JSON | the text or the structured result Claude Code would send: a file, a diff, a command's output with its colors |
+| a command with an exit code other than 0, which Grok does not mark as an error | an error: `Exit code N`, then its output |
+| several results in one message | a message each |
+| a call that "was not executed" | `permission_denied`, counted on the summary line |
+| a web search inside the reply | a call and its result |
+| a `success` that ended in `max_tokens` or `refusal` | a yellow line before the summary that says so |
+| a tool output this build does not know | `· <type> (unknown tool output)`, then its text |
+
+Two limits are Grok's. It sends a subagent's messages as if they were the main agent's, so they are not
+nested, and a line under the first `spawn_subagent` call says so; results still sit under their own
+calls. And an edit that replaces part of a line comes without the rest of that line, so its diff ends
+where the replaced text does.
+
+Grok's `stream-json` is another format, without a subagent's calls or a result for a failed run. It is not
+rendered: a yellow line names the right one.
 
 ## Output
 
@@ -179,6 +206,6 @@ The CLI is the Action's live mode, not a separate deliverable.
   runner's rules to the output), a renderer stopped mid-group still closing it, and, for every
   language highlight.js has, highlighting that changes colors and never text. No tests that restate
   the code.
-- **Fixtures:** real `stream-json` runs, sanitized, plus a hand-made stream of hostile output.
-  [`fixtures/claude/README.md`](../fixtures/claude/README.md) says what each covers and how to
-  capture one.
+- **Fixtures:** real runs, sanitized, plus hand-made streams of hostile output. The READMEs of
+  [`fixtures/claude`](../fixtures/claude/README.md) and [`fixtures/grok`](../fixtures/grok/README.md)
+  say what each covers and how to capture one.

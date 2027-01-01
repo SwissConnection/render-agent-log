@@ -1,6 +1,6 @@
 # render-agent-log — agent & contributor guide
 
-Renders agent runs (Claude Code first) as readable, colored, collapsible logs in the GitHub Actions UI.
+Renders agent runs (Claude Code and Grok Build) as readable, colored, collapsible logs in the GitHub Actions UI.
 This file is for discoverability: what exists, where it lives, and the rules an agent gets wrong
 without being told. What to build and why is in [docs/spec.md](docs/spec.md); what well-made looks
 like here, with the exemplars to imitate, is in [docs/craft.md](docs/craft.md).
@@ -52,7 +52,7 @@ Node 24 (the Action's runtime), npm. `npm ci` after cloning.
 | `npm test` | Builds, then Vitest once (the wrapper's tests run the built renderer) |
 | `npm run build` | esbuild bundles the CLI (`src/index.ts`) and the Action (`src/action.ts`) to `dist/`, sharing `dist/chunk.js` |
 
-`node src/index.ts fixtures/claude/<name>.jsonl` renders a fixture in the terminal. The golden files
+`node src/index.ts fixtures/<claude|grok>/<name>.jsonl` renders a fixture in the terminal. The golden files
 in `test/golden/` hold each fixture's rendering; `npx vitest run -u` rewrites them, so read the diff.
 
 The wrapper (`wrapper/claude-wrapper`) reaches the log through `/proc`, so its tests run on Linux only.
@@ -78,7 +78,8 @@ nothing of it may reach `dist/`. highlight.js, with every language it has, is th
 
 1. **The input contract is the SDK's types** (`StdoutMessage` in `src/render.ts`). A new message type
    gets a rendering or an explicit drop, decided in its own PR
-   ([spec § Input contract](docs/spec.md#input-contract)).
+   ([spec § Input contract](docs/spec.md#input-contract)). Grok Build publishes no types: `src/grok.ts`
+   translates its stream into those messages, and real runs stand in for the contract.
 2. **Untrusted text never starts a line.** Tool output, call arguments and agent text reach the log
    only through `src/text.ts` and behind a character the renderer owns
    ([spec § Output](docs/spec.md#output), rule 2).

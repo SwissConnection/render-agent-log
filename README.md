@@ -26,7 +26,8 @@ Give your `claude-code-action` step `id: claude`, and add this after it:
 ```
 
 **Want it live, while Claude works?** [Set up the live log](docs/usage.md#live) (Linux runners).
-Running `claude -p` yourself? [Pipe it through](docs/usage.md#claude--p).
+Running `claude -p` yourself? [Pipe it through](docs/usage.md#claude--p). `grok -p` works too:
+[Grok Build](docs/usage.md#grok-build).
 
 The log shows what Claude's tools print, so on a public repository anyone can read it
 ([safety](docs/usage.md#safety)).

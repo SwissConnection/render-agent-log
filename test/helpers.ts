@@ -2,8 +2,8 @@ import { readFileSync } from "node:fs";
 import { Readable, Writable } from "node:stream";
 import { run } from "../src/run.ts";
 
-export const fixture = (name: string): string =>
-  readFileSync(new URL(`../fixtures/claude/${name}.jsonl`, import.meta.url), "utf8");
+export const fixture = (name: string, agent: "claude" | "grok" = "claude"): string =>
+  readFileSync(new URL(`../fixtures/${agent}/${name}.jsonl`, import.meta.url), "utf8");
 
 export async function render(input: string): Promise<string> {
   let log = "";

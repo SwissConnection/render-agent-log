@@ -7,7 +7,7 @@ stream into log lines, and gets it in one of three ways:
 |---|---|---|---|
 | [Execution file](../README.md#quick-start) | the file `claude-code-action` saves when it finishes | no | any |
 | [Wrapper](#live) | `claude-code-action`, or another Agent SDK program, as it runs | yes | Linux |
-| [CLI](#claude--p) | `claude -p`, piped into `render-agent-log` | yes | any |
+| [CLI](#claude--p) | `claude -p`, or [`grok -p`](#grok-build), piped into `render-agent-log` | yes | any |
 
 `@v1` follows the latest `v1.x.y`; a release's commit SHA fixes it. `@main` does not work, since only a
 release holds the built Action.
@@ -95,6 +95,21 @@ step's log, not piped or redirected.
 The Action puts `render-agent-log` on `PATH` for the job's later steps. The runner needs no Node.js of
 its own.
 
+## Grok Build
+
+```yaml
+- uses: SwissConnection/render-agent-log@v1
+
+- shell: bash # adds pipefail, so the step fails when grok does
+  env:
+    XAI_API_KEY: ${{ secrets.XAI_API_KEY }}
+  run: grok -p "…" --no-auto-update --output-format streaming-messages-json | render-agent-log
+```
+
+The format is `streaming-messages-json`; Grok's `stream-json` is a different one. Grok does not say which
+messages are a subagent's, so they are not nested under the call that started it. The wrapper is for
+Claude only.
+
 ## Inputs and outputs
 
 | Name | | |
@@ -155,7 +170,7 @@ shell, it can write workflow commands into the log directly, with or without thi
 
 ## Limits
 
-- **Claude Code only.** Another agent would need an adapter.
+- **Claude Code and Grok Build only.** Another agent would need an adapter.
 - **Tested on Ubuntu runners.** The CLI (from a `bash` step) and the execution file should work on macOS
   and Windows, but CI runs only Linux.
 - **`v1`** keeps its inputs and outputs; the log itself keeps improving.

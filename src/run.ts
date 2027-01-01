@@ -1,6 +1,7 @@
 import { once } from "node:events";
 import { createInterface } from "node:readline";
 import type { Readable, Writable } from "node:stream";
+import { GrokTranslator, isGrokInit } from "./grok.ts";
 import { readMessages } from "./input.ts";
 import { Renderer, type StdoutMessage } from "./render.ts";
 import { gray } from "./style.ts";
@@ -9,13 +10,16 @@ import { gray } from "./style.ts";
 // agent and a write never ends inside a group. Stops reading when `signal` aborts.
 export async function run(input: Readable, output: Writable, signal?: AbortSignal): Promise<void> {
   const renderer = new Renderer();
+  let grok: GrokTranslator | undefined;
   const lines = createInterface({ input, crlfDelay: Number.POSITIVE_INFINITY, signal });
   for await (const item of readMessages(lines)) {
     if (signal?.aborted) break;
-    const text =
-      "message" in item
-        ? renderer.render(item.message as StdoutMessage)
-        : `${gray(`· unparsable ${item.unparsable}`)}\n`;
+    let text = "";
+    if ("message" in item) {
+      if (isGrokInit(item.message)) grok ??= new GrokTranslator();
+      for (const message of grok?.translate(item.message) ?? [item.message as StdoutMessage])
+        text += renderer.render(message);
+    } else text = `${gray(`· unparsable ${item.unparsable}`)}\n`;
     if (text !== "" && !output.write(text)) await once(output, "drain");
   }
 }

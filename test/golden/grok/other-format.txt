@@ -1,0 +1,4 @@
+[38;5;244m✻ grok-4.7 · /home/runner/work/demo/demo[0m
+[93m· This is Grok's stream-json: use --output-format streaming-messages-json to see its tool calls[0m
+[38;5;244m›[0m [38;5;244mRun `echo one`, then reply done.[0m
+● Done.
