@@ -22,8 +22,8 @@ Shapes worth knowing:
 - `is_error` is false for a command that failed, and true for a read or an edit that did.
 - The results of parallel calls arrive together, in one message, once all have finished.
 - `parent_tool_use_id` is always null, though Grok's guide says it names the subagent's call.
-- Since a run keeps the user's settings, `permission_mode = "always-approve"` in `~/.grok/config.toml` wins
-  over `--permission-mode`.
+- `grok -p` ran shell commands, a download and a write in its default permission mode, unasked. No capture
+  here shows a call refused because nobody could approve it.
 
 Before committing a capture, sanitize it as Claude's are, inside the JSON strings and the byte arrays too,
 which a text search does not reach. Here also: `signature` and `init`'s skill and command lists are emptied.
