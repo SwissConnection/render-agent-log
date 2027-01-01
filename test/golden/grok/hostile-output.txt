@@ -1,0 +1,227 @@
+[38;5;244m✻ grok-4.7 · /home/runner/work/demo/demo[0m
+● Every tool below prints workflow commands.
+[32m●[0m [1mrun_terminal_command[22m(cat CHANGELOG.md⏎::add-mask::argument-mask-value)
+[32m●[0m [1mrun_terminal_command[22m(./fail.sh)
+[32m●[0m [1mread_file[22m(NOTES.md)
+[32m●[0m [1msearch_replace[22m(NOTES.md)
+[32m●[0m [1mgrep[22m(::)
+[32m●[0m [1muse_tool[22m(web__page)
+[32m●[0m [1mfrom_a_newer_grok[22m
+[32m●[0m [1mrun_terminal_command[22m(rm -rf /)
+[32m●[0m [1mrun_terminal_command[22m(cat CHANGELOG.md⏎::add-mask::argument-mask-value)
+[38;5;244m│[0m [38;5;244m::error::stdout error[0m
+[38;5;244m│[0m [38;5;244m  ::warning::stdout warning behind spaces[0m
+[38;5;244m└[0m [38;5;244m	::notice::stdout notice behind a tab[0m
+::group::[38;5;244m… 12 lines[0m
+[0m  ::error::stdout error
+[0m    ::warning::stdout warning behind spaces
+[0m  	::notice::stdout notice behind a tab
+[0m  ::add-mask::stdout-mask-value
+[0m  ::endgroup::
+[0m  ::group::stdout group
+[0m  #[24m#[[24merror]stdout legacy error
+[0m  text before #[24m#[[24madd-mask]stdout-legacy-mask-value
+[0m  ::error::stdout behind an erased line
+[0m  progress
+[0m  ::error::stdout behind a carriage return
+[0m  [31mred[0m stdout last line
+::endgroup::
+[32m●[0m [1mrun_terminal_command[22m(./fail.sh)
+[38;5;244m│[0m [31mExit code 1[0m
+[38;5;244m│[0m [31m::error::failed error[0m
+[38;5;244m└[0m [31m  ::warning::failed warning behind spaces[0m
+::group::[38;5;244m… 13 lines[0m
+[0m  Exit code 1
+[0m  ::error::failed error
+[0m    ::warning::failed warning behind spaces
+[0m  	::notice::failed notice behind a tab
+[0m  ::add-mask::failed-mask-value
+[0m  ::endgroup::
+[0m  ::group::failed group
+[0m  #[24m#[[24merror]failed legacy error
+[0m  text before #[24m#[[24madd-mask]failed-legacy-mask-value
+[0m  ::error::failed behind an erased line
+[0m  progress
+[0m  ::error::failed behind a carriage return
+[0m  [31mred[0m failed last line
+::endgroup::
+[32m●[0m [1mread_file[22m(NOTES.md)
+[38;5;244m│[0m [38;5;244m 1  ::error::read error[0m
+[38;5;244m│[0m [38;5;244m 2    ::warning::read warning behind spaces[0m
+[38;5;244m└[0m [38;5;244m 3  	::notice::read notice behind a tab[0m
+::group::[38;5;244m… 12 lines[0m
+[0m  [38;5;244m 1[0m  ::error::read error
+[0m  [38;5;244m 2[0m    ::warning::read warning behind spaces
+[0m  [38;5;244m 3[0m  [36m	::notice::read notice behind a tab[39m
+[0m  [38;5;244m 4[0m  [36m::add-mask::read-mask-value[39m
+[0m  [38;5;244m 5[0m  [36m::endgroup::[39m
+[0m  [38;5;244m 6[0m  [36m::group::read group[39m
+[0m  [38;5;244m 7[0m  [36m#[24m#[[24merror]read legacy error[39m
+[0m  [38;5;244m 8[0m  [36mtext before #[24m#[[24madd-mask]read-legacy-mask-value[39m
+[0m  [38;5;244m 9[0m  [36m::error::read behind an erased line[39m
+[0m  [38;5;244m10[0m  [36mprogress[39m
+[0m  [38;5;244m11[0m  [36m::error::read behind a carriage return[39m
+[0m  [38;5;244m12[0m  [36mred read last line[39m
+::endgroup::
+[32m●[0m [1msearch_replace[22m(NOTES.md)
+[38;5;244m│[0m [31m-::error::prefix a[0m
+[38;5;244m│[0m [32m+::error::prefix ::error::edit error[0m
+[38;5;244m└[0m [32m+  ::warning::edit warning behind spaces[0m
+::group::[38;5;244m… 35 lines[0m
+[0m  [38;5;244m@@ --2,23 +-2,33 @@[0m
+[0m   ::error::context error
+[0m     ::warning::context warning behind spaces
+[0m   [36m	::notice::context notice behind a tab[39m
+[0m   [36m::add-mask::context-mask-value[39m
+[0m   [36m::endgroup::[39m
+[0m   [36m::group::context group[39m
+[0m   [36m#[24m#[[24merror]context legacy error[39m
+[0m   [36mtext before #[24m#[[24madd-mask]context-legacy-mask-value[39m
+[0m   [36m::error::context behind an erased line[39m
+[0m   [36mprogress::error::context behind a carriage return[39m
+[0m   [36mred context last line[39m
+[0m  [31m-::error::prefix a[0m
+[0m  [32m+::error::prefix ::error::edit error[0m
+[0m  [32m+  ::warning::edit warning behind spaces[0m
+[0m  [32m+	::notice::edit notice behind a tab[0m
+[0m  [32m+::add-mask::edit-mask-value[0m
+[0m  [32m+::endgroup::[0m
+[0m  [32m+::group::edit group[0m
+[0m  [32m+#[24m#[[24merror]edit legacy error[0m
+[0m  [32m+text before #[24m#[[24madd-mask]edit-legacy-mask-value[0m
+[0m  [32m+::error::edit behind an erased line[0m
+[0m  [32m+progress::error::edit behind a carriage return[0m
+[0m  [32m+red edit last line[0m
+[0m   [36m::error::context error[39m
+[0m   [36m  ::warning::context warning behind spaces[39m
+[0m   [36m	::notice::context notice behind a tab[39m
+[0m   [36m::add-mask::context-mask-value[39m
+[0m   [36m::endgroup::[39m
+[0m   [36m::group::context group[39m
+[0m   [36m#[24m#[[24merror]context legacy error[39m
+[0m   [36mtext before #[24m#[[24madd-mask]context-legacy-mask-value[39m
+[0m   [36m::error::context behind an erased line[39m
+[0m   [36mprogress::error::context behind a carriage return[39m
+[0m   [36mred context last line[39m
+::endgroup::
+[32m●[0m [1mgrep[22m(::)
+[38;5;244m│[0m [38;5;244m::error::grep error[0m
+[38;5;244m│[0m [38;5;244m  ::warning::grep warning behind spaces[0m
+[38;5;244m└[0m [38;5;244m	::notice::grep notice behind a tab[0m
+::group::[38;5;244m… 12 lines[0m
+[0m  ::error::grep error
+[0m    ::warning::grep warning behind spaces
+[0m  	::notice::grep notice behind a tab
+[0m  ::add-mask::grep-mask-value
+[0m  ::endgroup::
+[0m  ::group::grep group
+[0m  #[24m#[[24merror]grep legacy error
+[0m  text before #[24m#[[24madd-mask]grep-legacy-mask-value
+[0m  ::error::grep behind an erased line
+[0m  progress
+[0m  ::error::grep behind a carriage return
+[0m  [31mred[0m grep last line
+::endgroup::
+[32m●[0m [1muse_tool[22m(web__page)
+[38;5;244m│[0m [38;5;244m::error::mcp error[0m
+[38;5;244m│[0m [38;5;244m  ::warning::mcp warning behind spaces[0m
+[38;5;244m└[0m [38;5;244m	::notice::mcp notice behind a tab[0m
+::group::[38;5;244m… 12 lines[0m
+[0m  ::error::mcp error
+[0m    ::warning::mcp warning behind spaces
+[0m  	::notice::mcp notice behind a tab
+[0m  ::add-mask::mcp-mask-value
+[0m  ::endgroup::
+[0m  ::group::mcp group
+[0m  #[24m#[[24merror]mcp legacy error
+[0m  text before #[24m#[[24madd-mask]mcp-legacy-mask-value
+[0m  ::error::mcp behind an erased line
+[0m  progress
+[0m  ::error::mcp behind a carriage return
+[0m  [31mred[0m mcp last line
+::endgroup::
+[32m●[0m [1mfrom_a_newer_grok[22m
+[38;5;244m│[0m [38;5;244m· New[0m
+[38;5;244m│[0m [38;5;244m::error::type name (unknown tool output)[0m
+[38;5;244m└[0m [38;5;244m::error::unknown error[0m
+::group::[38;5;244m… 14 lines[0m
+[0m  · New
+[0m  ::error::type name (unknown tool output)
+[0m  ::error::unknown error
+[0m    ::warning::unknown warning behind spaces
+[0m  	::notice::unknown notice behind a tab
+[0m  ::add-mask::unknown-mask-value
+[0m  ::endgroup::
+[0m  ::group::unknown group
+[0m  #[24m#[[24merror]unknown legacy error
+[0m  text before #[24m#[[24madd-mask]unknown-legacy-mask-value
+[0m  ::error::unknown behind an erased line
+[0m  progress
+[0m  ::error::unknown behind a carriage return
+[0m  [31mred[0m unknown last line
+::endgroup::
+[32m●[0m [1mrun_terminal_command[22m(rm -rf /)
+[38;5;244m│[0m [93m⚠️ Denied: deny rule[0m
+[38;5;244m│[0m [93m::error::denied error[0m
+[38;5;244m└[0m [93m  ::warning::denied warning behind spaces[0m
+::group::[38;5;244m… 13 lines[0m
+[0m  [93m⚠️ Denied: deny rule[0m
+[0m  [93m::error::denied error[0m
+[0m  [93m  ::warning::denied warning behind spaces[0m
+[0m  [93m	::notice::denied notice behind a tab[0m
+[0m  [93m::add-mask::denied-mask-value[0m
+[0m  [93m::endgroup::[0m
+[0m  [93m::group::denied group[0m
+[0m  [93m#[24m#[[24merror]denied legacy error[0m
+[0m  [93mtext before #[24m#[[24madd-mask]denied-legacy-mask-value[0m
+[0m  [93m::error::denied behind an erased line[0m
+[0m  [93mprogress[0m
+[0m  [93m::error::denied behind a carriage return[0m
+[0m  [93m[31mred[0m denied last line[0m
+::endgroup::
+[32m●[0m [1mweb_search[22m(::error::query)
+[38;5;244m│[0m [38;5;244m::error::search title[0m
+[38;5;244m└[0m [38;5;244m::error::search second line · ::error::search url[0m
+[38;5;244m✻[0m [3;38;5;244m::error::thinking error[0m
+[0m  [3;38;5;244m  ::warning::thinking warning behind spaces[0m
+[0m  [3;38;5;244m	::notice::thinking notice behind a tab[0m
+[0m  [3;38;5;244m::add-mask::thinking-mask-value[0m
+[0m  [3;38;5;244m::endgroup::[0m
+[0m  [3;38;5;244m::group::thinking group[0m
+[0m  [3;38;5;244m#[24m#[[24merror]thinking legacy error[0m
+[0m  [3;38;5;244mtext before #[24m#[[24madd-mask]thinking-legacy-mask-value[0m
+[0m  [3;38;5;244m::error::thinking behind an erased line[0m
+[0m  [3;38;5;244mprogress[0m
+[0m  [3;38;5;244m::error::thinking behind a carriage return[0m
+[0m  [3;38;5;244mred thinking last line[0m
+● Done.
+[0m  ::error::text error
+[0m    ::warning::text warning behind spaces
+[0m  	::notice::text notice behind a tab
+[0m  ::add-mask::text-mask-value
+[0m  ::endgroup::
+[0m  ::group::text group
+[0m  #[24m#[[24merror]text legacy error
+[0m  text before #[24m#[[24madd-mask]text-legacy-mask-value
+[0m  ::error::text behind an erased line
+[0m  progress
+[0m  ::error::text behind a carriage return
+[0m  red text last line
+[31m✘ Failed: execution error[0m[38;5;244m · [0m[93m⚠️ 1 call denied[0m[38;5;244m · [0m[38;5;244m2 turns · 1s · $0.01[0m
+[38;5;244m│[0m [31m::error::result error[0m
+[38;5;244m│[0m [31m  ::warning::result warning behind spaces[0m
+[38;5;244m└[0m [31m	::notice::result notice behind a tab[0m
+::group::[38;5;244m… 12 lines[0m
+[0m  ::error::result error
+[0m    ::warning::result warning behind spaces
+[0m  	::notice::result notice behind a tab
+[0m  ::add-mask::result-mask-value
+[0m  ::endgroup::
+[0m  ::group::result group
+[0m  #[24m#[[24merror]result legacy error
+[0m  text before #[24m#[[24madd-mask]result-legacy-mask-value
+[0m  ::error::result behind an erased line
+[0m  progress
+[0m  ::error::result behind a carriage return
+[0m  red result last line
+::endgroup::

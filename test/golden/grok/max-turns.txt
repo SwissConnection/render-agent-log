@@ -1,0 +1,6 @@
+[38;5;244m✻ grok-4.7 · /home/runner/work/demo/demo[0m
+● I'll run the three commands one after another, starting with [1;36mecho one[22;39m.
+[32m●[0m [1mrun_terminal_command[22m(echo one)
+[38;5;244m└[0m [38;5;244mone[0m
+[31m✘ Failed: turn limit[0m[38;5;244m · [0m[38;5;244m1 turn · 3s · $0.01[0m
+[38;5;244m└[0m [31mReached the maximum number of turns[0m

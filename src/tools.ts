@@ -43,6 +43,17 @@ const mainArgument: Record<string, string> = {
   Agent: "description",
   Task: "description",
   Skill: "skill",
+  // Grok Build's
+  run_terminal_command: "command",
+  read_file: "target_file",
+  search_replace: "file_path",
+  write: "file_path",
+  list_dir: "target_directory",
+  grep: "pattern",
+  web_fetch: "url",
+  web_search: "query",
+  spawn_subagent: "description",
+  use_tool: "tool_name",
 };
 
 // The call's main argument on one line: a known tool's key argument, else its first string input.
