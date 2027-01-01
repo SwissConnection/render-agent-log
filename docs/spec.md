@@ -49,11 +49,12 @@ real runs in `fixtures/grok`. What the translation does:
 | In Grok's stream | Becomes |
 |---|---|
 | a tool result whose `content` is Grok's tool output as JSON | the text or the structured result Claude Code would send: a file, a diff, a command's output with its colors |
-| a command with an exit code other than 0, which Grok does not mark as an error | an error: `Exit code N`, then its output |
+| a command, in the background too, with an exit code other than 0, which Grok does not mark as an error | an error: `Exit code N`, then its output |
 | several results in one message | a message each |
-| a call that "was not executed" | `permission_denied`, counted on the summary line |
+| a call that did not run, by the texts Grok gives the model for it | `permission_denied`, counted on the summary line |
 | a web search inside the reply | a call and its result |
 | a `success` that ended in `max_tokens` or `refusal` | a yellow line before the summary that says so |
+| a cost of 0, which Grok sends when it does not know it | no cost on the summary line |
 | a tool output this build does not know | `· <type> (unknown tool output)`, then its text |
 
 Two limits are Grok's. It sends a subagent's messages as if they were the main agent's, so they are not
@@ -61,8 +62,8 @@ nested, and a line under the first `spawn_subagent` call says so; results still 
 calls. And an edit that replaces part of a line comes without the rest of that line, so its diff ends
 where the replaced text does.
 
-Grok's `stream-json` is another format, without a subagent's calls or a result for a failed run. It is not
-rendered: a yellow line names the right one.
+Grok's `stream-json` is another format, without a subagent's calls or a result for most
+failed runs. Of it, only the text and a failure show, after a yellow line that names the right one.
 
 ## Output
 

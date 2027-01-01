@@ -48,8 +48,11 @@ export class GrokTranslator {
       const wanted = "use --output-format streaming-messages-json to see its tool calls";
       return [message, notice(`This is Grok's stream-json: ${wanted}`, "warning")];
     }
-    if (this.#streamJson)
+    if (this.#streamJson) {
+      if (message.type === "result" && message.is_error === true)
+        return [notice(`The run failed: ${[message.errors].flat().join(" ")}`, "warning")];
       return message.type === "assistant" || message.type === "user" ? [message] : [];
+    }
     switch (message.type) {
       case "assistant":
         return this.#assistant(message);
@@ -59,7 +62,12 @@ export class GrokTranslator {
         const why = cutShort[text(message.stop_reason)];
         return [
           ...(why === undefined ? [] : [notice(why, "warning")]),
-          { permission_denials: this.#denials, ...message },
+          {
+            permission_denials: this.#denials,
+            ...message,
+            // Grok sends 0 for a cost it does not know
+            total_cost_usd: message.total_cost_usd || undefined,
+          },
         ];
       }
       default:
@@ -114,10 +122,7 @@ export class GrokTranslator {
       const id = text(block.tool_use_id);
       const result = outcome(block.content, block.is_error === true);
       const shown = toolResult(message, id, result);
-      const refused = result.isError
-        ? /^Tool `[^`]*` was not executed: (?:Denied by permission policy: )?(.*)$/s
-        : undefined;
-      const reason = refused?.exec(result.content)?.[1];
+      const reason = result.isError ? refusal(result.content) : undefined;
       if (reason === undefined) return [shown];
       const tool = this.#tools.get(id);
       this.#denials.push({
@@ -129,6 +134,17 @@ export class GrokTranslator {
       return [{ ...denial, message: reason }, shown];
     });
   }
+}
+
+// Why a call did not run, from the texts Grok gives the model for it (tool_calls.rs in
+// xai-org/grok-build), or undefined for a call that ran and failed.
+function refusal(content: string): string | undefined {
+  const texts = [
+    /^Tool `[^`]*` was not executed: (?:Denied by permission policy: )?(.*)$/s,
+    /^((?:User cancelled the|Tool execution cancelled|The user elected to avoid) .*)$/s,
+    /^(.*) for tool `[^`]*`$/s,
+  ];
+  return texts.map((known) => known.exec(content)?.[1]).find((reason) => reason !== undefined);
 }
 
 const notice = (content: string, level = "info"): Json => ({
@@ -231,34 +247,50 @@ function toolOutput(type: string, output: Json): Result {
       if (kind === "TodosUpdated") return { content: text(inner.summary_for_prompt) };
       break;
     case "TaskOutput":
-      if (kind === "Result") return { content: taskResult(inner) };
+      if (kind === "Result") return taskResults([inner]);
       if (kind === "MultiResult" && Array.isArray(inner.results))
-        return { content: inner.results.filter(isObject).map(taskResult).join("\n") };
+        return taskResults(inner.results.filter(isObject));
       break;
+    case "WebFetch":
+      if (kind === "DomainNotAllowed")
+        return { content: `${text(payload)} is not an allowed domain`, isError: true };
+      if (kind === "CrossHostRedirect")
+        return { content: `redirects to another host: ${text(inner.redirect_url)}`, isError: true };
+      break;
+    case "Skill":
+      return { content: prose(output, payload), isError: output.success === false };
     case "MCP": {
       const answer = isObject(output.output) ? output.output : {};
       return answer.Error === undefined
         ? { content: text(answer.OkayOutput), isError: output.is_error === true }
         : { content: text(answer.Error), isError: true };
     }
-    case "Text":
-    case "ListDir":
-    case "WebFetch":
-    case "SearchTool":
-    case "SubagentCompleted":
-      break;
-    default:
-      return { content: `· ${type} (unknown tool output)\n${prose(output, payload)}` };
   }
-  return { content: prose(output, payload) };
+  const said = prose(output, payload);
+  return { content: plainOutputs.has(type) ? said : `· ${type} (unknown tool output)\n${said}` };
 }
+
+// The outputs shown by what they say, in every outcome `toolOutput` does not handle itself.
+const plainOutputs = new Set(
+  (
+    "ApplyPatch AskUserQuestion CodexGrepFiles Dynamic EnterPlanMode ExitPlanMode ImageEdit ImageGen " +
+    "ImageToVideo KillTask ListDir Monitor ReadFile ReferenceToVideo SchedulerCreate SchedulerDelete " +
+    "SchedulerList SearchReplace SearchTool SendSubagentMessage SubagentCompleted TaskOutput Text Todo " +
+    "UpdateGoal WebFetch WebSearch Workflow"
+  ).split(" "),
+);
+
+// The fields that hold an output's text, the fullest first.
+const proseKeys =
+  "content output text plan_content skill_message tool_result tool_output_for_prompt message".split(
+    " ",
+  );
 
 // What an output says, from the field that holds its text, else all of it as JSON.
 function prose({ type: _, ...output }: Json, payload: unknown): string {
   for (const holder of [payload, output]) {
     if (!isObject(holder)) continue;
-    for (const key of ["content", "output", "text", "message"])
-      if (typeof holder[key] === "string") return holder[key];
+    for (const key of proseKeys) if (typeof holder[key] === "string") return holder[key];
   }
   return Object.keys(output).length === 1 && typeof payload === "string"
     ? payload
@@ -269,11 +301,13 @@ function prose({ type: _, ...output }: Json, payload: unknown): string {
 const bytes = (value: unknown): string =>
   Array.isArray(value) ? new TextDecoder().decode(Uint8Array.from(value)) : "";
 
+const cutNote = (truncated: unknown, size: unknown): string =>
+  truncated === true ? `\n… cut: ${size} bytes in all` : "";
+
 // A command that ran. Grok does not mark one that failed as an error.
 function commandResult(output: Json): Result {
   const { exit_code: code, signal } = output;
-  const cut = output.truncated === true ? `\n… cut: ${output.total_bytes} bytes in all` : "";
-  const printed = bytes(output.output) + cut;
+  const printed = bytes(output.output) + cutNote(output.truncated, output.total_bytes);
   let failure: string | undefined;
   if (output.timed_out === true) failure = "Timed out";
   else if (typeof signal === "string") failure = `Ended by ${signal}`;
@@ -285,7 +319,10 @@ function commandResult(output: Json): Result {
 
 function readResult(file: Json): Result {
   const content = text(file.raw_output);
-  if (content === "") return { content: text(file.content) };
+  if (content === "") {
+    const beyond = Number(file.total_lines) > 0;
+    return { content: beyond ? `no lines here: the file has ${file.total_lines}` : "" };
+  }
   const startLine = typeof file.offset === "number" ? Math.max(file.offset, 1) : 1;
   return {
     content,
@@ -296,10 +333,17 @@ function readResult(file: Json): Result {
   };
 }
 
-// A background command or subagent, asked about.
-function taskResult(task: Json): string {
-  const code = typeof task.exit_code === "number" ? ` · exit code ${task.exit_code}` : "";
-  return `${text(task.command)}: ${text(task.status)}${code}\n${text(task.output)}`;
+// Background commands and subagents, asked about. An error when one of them failed.
+function taskResults(tasks: Json[]): Result {
+  const shown = tasks.map((task) => {
+    const code = typeof task.exit_code === "number" ? ` · exit code ${task.exit_code}` : "";
+    const printed = text(task.output) + cutNote(task.truncated, task.raw_output_bytes);
+    return `${text(task.command)}: ${text(task.status)}${code}\n${printed}`;
+  });
+  return {
+    content: shown.join("\n"),
+    isError: tasks.some(({ exit_code: code }) => typeof code === "number" && code !== 0),
+  };
 }
 
 // An edit, or a whole file written: a hunk for each place it changed.
@@ -325,8 +369,15 @@ function hunk(edit: Json): Json {
   const before = linesOf(edit.context_before);
   const after = linesOf(edit.context_after);
   const context = before.length;
-  const removed = linesOf(text(edit.line_prefix) + text(edit.old_string));
-  const added = linesOf(text(edit.line_prefix) + text(edit.new_string));
+  let old = text(edit.line_prefix) + text(edit.old_string);
+  let now = text(edit.line_prefix) + text(edit.new_string);
+  // A line break that only one side ends with is part of the change
+  if (old !== "" && now !== "" && old.endsWith("\n") !== now.endsWith("\n")) {
+    old += "\n";
+    now += "\n";
+  }
+  const removed = linesOf(old);
+  const added = linesOf(now);
   while (removed[0] !== undefined && removed[0] === added[0]) {
     before.push(removed[0]);
     removed.shift();

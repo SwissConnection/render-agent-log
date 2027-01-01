@@ -59,6 +59,52 @@ test("a refused call shows its denial once, and the summary line counts it", asy
   expect(log).toContain(brightYellow("⚠️ 1 call denied"));
 });
 
+// A real run of one tool call, with `content` as its result.
+const runWith = (content: unknown, isError = false): string => {
+  const messages = messagesOf(grok("max-turns"));
+  const block = messages.find(({ type }) => type === "user").message.content[0];
+  block.content = JSON.stringify(content);
+  block.is_error = isError;
+  return streamOf(messages);
+};
+
+test.each([
+  "User cancelled the execution for tool `run_terminal_command`",
+  "Tool execution cancelled due to earlier permission rejection for tool `run_terminal_command`",
+  "Nobody could approve it for tool `run_terminal_command`",
+])("a call that did not run counts as denied: %s", async (text) => {
+  const content = [{ type: "content", content: { type: "text", text } }];
+  expect(await render(runWith(content, true))).toContain(brightYellow("⚠️ 1 call denied"));
+});
+
+test("a background command that failed is red, and says when its output was cut", async () => {
+  const task = { command: "npm test", status: "completed", exit_code: 1, output: "1 failed" };
+  const result = { ...task, truncated: true, raw_output_bytes: 90_000 };
+  const log = await render(runWith({ type: "TaskOutput", Result: result }));
+  expect(log).toContain(red("npm test: completed · exit code 1"));
+  expect(log).toContain(red("… cut: 90000 bytes in all"));
+});
+
+test.each([
+  ["a", "a\n", ["+"]],
+  ["a\n", "a", ["-"]],
+  ["x", "x\ny\n", ["+y", "+"]],
+  ["x\ny\n", "", ["-x", "-y"]],
+])("an edit from %j to %j shows each line it changed", async (old_string, new_string, changed) => {
+  const edit = { old_string, new_string, old_line: 1, new_line: 1 };
+  const applied = { ...edit, absolute_path: "/a.txt", edits: { details: [edit] } };
+  const log = await render(runWith({ type: "SearchReplace", EditsApplied: applied }));
+  const shown = visibleLines(log).filter((line) => /^[│└] [-+]/.test(line));
+  expect(shown.map((line) => line.slice(2))).toEqual(changed);
+});
+
+test("a cost Grok does not know is left out, not shown as free", async () => {
+  const messages = messagesOf(grok("denied"));
+  messages.at(-1).total_cost_usd = 0;
+  const summary = visibleLines(await render(streamOf(messages))).at(-2);
+  expect(summary).toBe("✔ Finished · ⚠️ 1 call denied · 2 turns · 3s");
+});
+
 test("results that arrive together each sit under their own call", async () => {
   const lines = visibleLines(await render(grok("subagents")));
   const under = (call: string) => lines[lines.lastIndexOf(call) + 1];

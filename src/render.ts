@@ -414,14 +414,16 @@ export class Renderer {
     const denied = message.permission_denials.length;
     const turns = `${message.num_turns} turn${message.num_turns === 1 ? "" : "s"}`;
     // total_cost_usd is the session's total so far, while turns and duration restart per result.
-    const cost = `$${message.total_cost_usd.toFixed(2)}`;
+    // Grok Build does not always know it.
+    const cost =
+      message.total_cost_usd === undefined ? "" : ` · $${message.total_cost_usd.toFixed(2)}`;
     this.#enter([]);
     this.#line(
       0,
       [
         headline,
         ...(denied > 0 ? [brightYellow(`⚠️ ${calls(denied)} denied`)] : []),
-        gray(`${turns} · ${seconds(message.duration_ms)} · ${cost}`),
+        gray(`${turns} · ${seconds(message.duration_ms)}${cost}`),
       ].join(gray(" · ")),
     );
     const lines = details.flatMap((detail) => cleanLines(detail).map((text) => ({ text, tone })));
